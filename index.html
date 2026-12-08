@@ -3,11 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>DonsQuickKwek | Offline Mobile & Tablet POS</title>
+  <title>DonsQuickKwek | Cloud-Synced Mobile & Tablet POS</title>
   <style>
-    /* =========================================================================
-       ZERO-DEPENDENCY MODERN DESIGN SYSTEM (100% OFFLINE ANDROID READY)
-       ========================================================================= */
     :root {
       --bg-page: #f4f6f9;
       --bg-card: #ffffff;
@@ -52,13 +49,7 @@
       --radius-xl: 22px;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg-page);
@@ -68,13 +59,7 @@
       user-select: none;
       -webkit-user-select: none;
     }
-
-    input, select, textarea {
-      font-family: inherit;
-      user-select: text;
-      -webkit-user-select: text;
-    }
-
+    input, select, textarea { font-family: inherit; user-select: text; -webkit-user-select: text; }
     button {
       font-family: inherit;
       cursor: pointer;
@@ -82,1194 +67,263 @@
       background: none;
       transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .hidden { display: none !important; }
 
-    button:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    /* Strict utility classes */
-    .hidden {
-      display: none !important;
-    }
-
-    /* =========================================================================
-       TOAST NOTIFICATIONS
-       ========================================================================= */
+    /* TOASTS */
     #toast-container {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 9999;
-      width: 92%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 9999; width: 92%; max-width: 440px;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
     }
-
     .toast-item {
-      background: #0f172a;
-      color: #ffffff;
-      padding: 12px 16px;
-      border-radius: var(--radius-md);
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: var(--shadow-lg);
-      border-left: 4px solid var(--green);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      animation: popIn 0.18s ease forwards;
+      background: #0f172a; color: #ffffff; padding: 12px 16px;
+      border-radius: var(--radius-md); font-size: 13px; font-weight: 700;
+      box-shadow: var(--shadow-lg); border-left: 4px solid var(--green);
+      display: flex; align-items: center; gap: 10px; animation: popIn 0.18s ease forwards;
     }
+    .toast-item.error { background: var(--red); border-left-color: #7f1d1d; }
+    .toast-item.warning { background: #f59e0b; color: #0f172a; border-left-color: #92400e; }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(-4px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 
-    .toast-item.error {
-      background: var(--red);
-      border-left-color: #7f1d1d;
-    }
-
-    .toast-item.warning {
-      background: #f59e0b;
-      color: #0f172a;
-      border-left-color: #92400e;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.95) translateY(-4px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    /* =========================================================================
-       1. PIN LOCK SCREEN
-       ========================================================================= */
+    /* PIN LOCK SCREEN */
     #auth-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 500;
+      position: fixed; inset: 0; z-index: 500;
       background: rgba(15, 23, 42, 0.94);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-
     .auth-card {
-      background: var(--bg-card);
-      width: 100%;
-      max-width: 370px;
-      border-radius: var(--radius-xl);
-      overflow: hidden;
-      box-shadow: var(--shadow-lg);
-      animation: popIn 0.2s ease;
+      background: var(--bg-card); width: 100%; max-width: 370px;
+      border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-lg); animation: popIn 0.2s ease;
     }
-
-    .auth-banner {
-      background: linear-gradient(135deg, #f97316, #c2410c);
-      color: #ffffff;
-      padding: 24px 20px;
-      text-align: center;
-    }
-
+    .auth-banner { background: linear-gradient(135deg, #f97316, #c2410c); color: #ffffff; padding: 24px 20px; text-align: center; }
     .auth-logo-box {
-      width: 60px;
-      height: 60px;
-      margin: 0 auto 10px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
+      width: 60px; height: 60px; margin: 0 auto 10px; border-radius: 18px;
+      background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; font-size: 30px;
     }
-
-    .auth-banner h1 {
-      font-size: 19px;
-      font-weight: 800;
-    }
-
-    .auth-banner p {
-      font-size: 12px;
-      color: #ffedd5;
-      margin-top: 4px;
-    }
-
-    .auth-body {
-      padding: 20px;
-    }
-
+    .auth-banner h1 { font-size: 19px; font-weight: 800; }
+    .auth-banner p { font-size: 12px; color: #ffedd5; margin-top: 4px; }
+    .auth-body { padding: 20px; }
     .role-switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--bg-muted);
-      padding: 5px;
-      border-radius: var(--radius-md);
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--bg-muted); padding: 5px; border-radius: var(--radius-md); margin-bottom: 14px;
     }
-
     .role-tab {
-      min-height: 44px;
-      border-radius: 9px;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      min-height: 44px; border-radius: 9px; font-size: 14px; font-weight: 700;
+      color: var(--text-secondary); display: flex; align-items: center; justify-content: center; gap: 6px;
     }
+    .role-tab.active { background: #ffffff; color: var(--brand); box-shadow: var(--shadow-sm); }
+    .pin-hint { text-align: center; font-size: 12px; color: var(--text-secondary); }
+    .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 16px 0 8px; }
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border-strong); transition: all 0.15s ease; }
+    .pin-dot.filled { background: var(--brand); border-color: var(--brand); transform: scale(1.15); }
+    .pin-error { text-align: center; font-size: 12px; font-weight: 700; color: var(--red); min-height: 18px; margin-bottom: 10px; }
+    .keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .key-btn { height: 54px; border-radius: var(--radius-md); background: var(--bg-muted); color: var(--text-main); font-size: 20px; font-weight: 800; }
+    .key-btn:hover { background: #e2e8f0; }
+    .key-btn.clear { background: var(--red-bg); color: var(--red-text); font-size: 13px; }
+    .key-btn.back { background: #e2e8f0; font-size: 16px; }
 
-    .role-tab.active {
-      background: #ffffff;
-      color: var(--brand);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .pin-hint {
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .pin-hint strong {
-      color: var(--brand);
-      font-family: monospace;
-      font-size: 13px;
-    }
-
-    .pin-dots {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin: 16px 0 8px;
-    }
-
-    .pin-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      border: 2px solid var(--border-strong);
-      transition: all 0.15s ease;
-    }
-
-    .pin-dot.filled {
-      background: var(--brand);
-      border-color: var(--brand);
-      transform: scale(1.15);
-    }
-
-    .pin-error {
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--red);
-      min-height: 18px;
-      margin-bottom: 10px;
-    }
-
-    .keypad-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .key-btn {
-      height: 54px;
-      border-radius: var(--radius-md);
-      background: var(--bg-muted);
-      color: var(--text-main);
-      font-size: 20px;
-      font-weight: 800;
-    }
-
-    .key-btn:hover {
-      background: #e2e8f0;
-    }
-
-    .key-btn.clear {
-      background: var(--red-bg);
-      color: var(--red-text);
-      font-size: 13px;
-    }
-
-    .key-btn.back {
-      background: #e2e8f0;
-      font-size: 16px;
-    }
-
-    /* =========================================================================
-       2. TOP HEADER & NAVIGATION BAR
-       ========================================================================= */
-    #app-shell {
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-
+    /* HEADER & NAVIGATION */
+    #app-shell { display: flex; flex-direction: column; min-height: 100vh; }
     .top-header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border-color);
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: var(--shadow-sm);
+      position: sticky; top: 0; z-index: 100; background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color); padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: var(--shadow-sm);
     }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
+    .header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .header-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #f97316, #ea580c);
-      color: #fff;
-      font-size: 22px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; font-size: 22px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
+    .header-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-title-row h1 { font-size: 16px; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .role-badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; }
+    .role-badge.cashier { background: var(--green-bg); color: var(--green-text); }
+    .role-badge.admin { background: var(--purple-bg); color: var(--purple-text); }
+    .sync-pill { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .sync-pill.online { background: var(--green-bg); color: var(--green-text); }
+    .sync-pill.syncing { background: var(--blue-bg); color: var(--blue-text); }
+    .sync-pill.offline { background: var(--bg-muted); color: var(--text-secondary); }
+    .sync-pill.error { background: var(--red-bg); color: var(--red-text); }
 
-    .header-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .header-title-row h1 {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .role-badge {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-    }
-
-    .role-badge.cashier {
-      background: var(--green-bg);
-      color: var(--green-text);
-    }
-
-    .role-badge.admin {
-      background: var(--purple-bg);
-      color: var(--purple-text);
-    }
-
-    .header-sales-sub {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
+    .header-sales-sub { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
     .header-btn {
-      min-height: 44px;
-      padding: 0 14px;
-      border-radius: var(--radius-md);
-      font-size: 13px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-subtle);
-      color: var(--text-main);
+      min-height: 44px; padding: 0 14px; border-radius: var(--radius-md); font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border-color);
+      background: var(--bg-subtle); color: var(--text-main);
     }
+    .header-btn:hover { background: var(--bg-muted); }
+    .header-btn.low-alert { background: var(--amber-bg); border-color: #fcd34d; color: var(--amber-text); }
 
-    .header-btn:hover {
-      background: var(--bg-muted);
-    }
-
-    .header-btn.low-alert {
-      background: var(--amber-bg);
-      border-color: #fcd34d;
-      color: var(--amber-text);
-    }
-
-    /* Main Horizontal Navigation Bar */
     .main-nav {
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border-color);
-      padding: 8px 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+      background: var(--bg-card); border-bottom: 1px solid var(--border-color);
+      padding: 8px 16px; display: flex; align-items: center; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch;
     }
-
-    .main-nav::-webkit-scrollbar {
-      display: none;
-    }
-
+    .main-nav::-webkit-scrollbar { display: none; }
     .nav-tab-btn {
-      min-height: 44px;
-      padding: 0 16px;
-      border-radius: var(--radius-md);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      background: transparent;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      white-space: nowrap;
-      flex-shrink: 0;
+      min-height: 44px; padding: 0 16px; border-radius: var(--radius-md); font-size: 13px; font-weight: 700;
+      color: var(--text-secondary); background: transparent; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; flex-shrink: 0;
     }
+    .nav-tab-btn:hover { background: var(--bg-muted); color: var(--text-main); }
+    .nav-tab-btn.active { background: var(--brand); color: #ffffff; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28); }
 
-    .nav-tab-btn:hover {
-      background: var(--bg-muted);
-      color: var(--text-main);
-    }
+    /* VIEWPORTS */
+    .main-viewport { flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 16px; }
+    #view-pos { display: grid; grid-template-columns: 1fr 370px; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { #view-pos { grid-template-columns: 1fr; padding-bottom: 84px; } }
 
-    .nav-tab-btn.active {
-      background: var(--brand);
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28);
-    }
-
-    /* =========================================================================
-       3. VIEW CONTAINERS & LAYOUT GRIDS
-       ========================================================================= */
-    .main-viewport {
-      flex: 1;
-      width: 100%;
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    /* POS Split-Screen Layout */
-    #view-pos {
-      display: grid;
-      grid-template-columns: 1fr 370px;
-      gap: 18px;
-      align-items: start;
-    }
-
-    @media (max-width: 900px) {
-      #view-pos {
-        grid-template-columns: 1fr;
-        padding-bottom: 84px;
-      }
-    }
-
-    /* Search & Category Filters */
-    .search-box {
-      position: relative;
-      margin-bottom: 12px;
-    }
-
-    .search-box span {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 15px;
-      color: var(--text-muted);
-    }
-
+    .search-box { position: relative; margin-bottom: 12px; }
+    .search-box span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 15px; color: var(--text-muted); }
     .search-input {
-      width: 100%;
-      min-height: 46px;
-      padding: 10px 14px 10px 40px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-color);
-      background: var(--bg-card);
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-main);
-      box-shadow: var(--shadow-sm);
+      width: 100%; min-height: 46px; padding: 10px 14px 10px 40px; border-radius: var(--radius-md);
+      border: 1px solid var(--border-color); background: var(--bg-card); font-size: 14px; font-weight: 500; color: var(--text-main); box-shadow: var(--shadow-sm);
     }
+    .search-input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14); }
 
-    .search-input:focus {
-      outline: none;
-      border-color: var(--brand);
-      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
-    }
-
-    .category-pills {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-    }
-
+    .category-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
     .cat-pill {
-      min-height: 42px;
-      padding: 0 15px;
-      border-radius: var(--radius-md);
-      font-size: 13px;
-      font-weight: 700;
-      background: var(--bg-card);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-color);
-      white-space: nowrap;
-      flex-shrink: 0;
+      min-height: 42px; padding: 0 15px; border-radius: var(--radius-md); font-size: 13px; font-weight: 700;
+      background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-color); white-space: nowrap; flex-shrink: 0;
     }
+    .cat-pill.active { background: var(--brand); color: #ffffff; border-color: var(--brand); }
 
-    .cat-pill.active {
-      background: var(--brand);
-      color: #ffffff;
-      border-color: var(--brand);
-    }
-
-    /* Product Cards Grid */
-    .product-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-      gap: 12px;
-    }
-
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
     .product-card {
-      position: relative;
-      background: var(--bg-card);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      text-align: left;
-      min-height: 136px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: var(--shadow-sm);
+      position: relative; background: var(--bg-card); border: 2px solid var(--border-color);
+      border-radius: var(--radius-lg); padding: 14px; text-align: left; min-height: 136px;
+      display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm);
     }
-
-    .product-card:hover:not(:disabled) {
-      border-color: #fdba74;
-      box-shadow: var(--shadow-md);
-    }
-
-    .product-card.in-cart {
-      border-color: var(--brand);
-      background: #fffaf5;
-    }
-
-    .product-card.sold-out {
-      opacity: 0.55;
-      background: var(--bg-muted);
-    }
+    .product-card:hover:not(:disabled) { border-color: #fdba74; box-shadow: var(--shadow-md); }
+    .product-card.in-cart { border-color: var(--brand); background: #fffaf5; }
+    .product-card.sold-out { opacity: 0.55; background: var(--bg-muted); }
 
     .cart-qty-bubble {
-      position: absolute;
-      top: -8px;
-      right: -8px;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--brand);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: var(--shadow-md);
+      position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border-radius: 50%;
+      background: var(--brand); color: #fff; font-size: 13px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md);
     }
+    .product-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+    .product-emoji { font-size: 32px; line-height: 1; }
+    .stock-pill { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .stock-pill.ok { background: var(--green-bg); color: var(--green-text); }
+    .stock-pill.low { background: var(--amber-bg); color: var(--amber-text); }
+    .stock-pill.out { background: var(--red-bg); color: var(--red-text); }
+    .product-name { font-size: 14px; font-weight: 800; color: var(--text-main); line-height: 1.25; }
+    .product-price { font-size: 16px; font-weight: 900; color: var(--brand); margin-top: 4px; }
 
-    .product-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .product-emoji {
-      font-size: 32px;
-      line-height: 1;
-    }
-
-    .stock-pill {
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .stock-pill.ok {
-      background: var(--green-bg);
-      color: var(--green-text);
-    }
-
-    .stock-pill.low {
-      background: var(--amber-bg);
-      color: var(--amber-text);
-    }
-
-    .stock-pill.out {
-      background: var(--red-bg);
-      color: var(--red-text);
-    }
-
-    .product-name {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-main);
-      line-height: 1.25;
-    }
-
-    .product-price {
-      font-size: 16px;
-      font-weight: 900;
-      color: var(--brand);
-      margin-top: 4px;
-    }
-
-    /* Current Order Basket Panel */
+    /* BASKET PANEL */
     .cart-panel {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      position: sticky;
-      top: 126px;
-      max-height: calc(100vh - 144px);
-      overflow: hidden;
+      background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm); display: flex; flex-direction: column; position: sticky; top: 126px;
+      max-height: calc(100vh - 144px); overflow: hidden;
     }
-
-    .cart-header {
-      padding: 14px 16px;
-      background: var(--bg-subtle);
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .cart-header h2 {
-      font-size: 15px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-clear-cart {
-      min-height: 36px;
-      padding: 0 10px;
-      border-radius: var(--radius-sm);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--red);
-      background: var(--red-bg);
-    }
-
-    .cart-items-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 220px;
-    }
-
-    .cart-empty {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      color: var(--text-muted);
-      padding: 36px 16px;
-    }
-
-    .cart-empty-icon {
-      font-size: 38px;
-      margin-bottom: 8px;
-      opacity: 0.6;
-    }
-
-    .cart-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-    }
-
-    .cart-row-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .cart-row-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .cart-row-sub {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--brand);
-    }
-
-    .qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .qty-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid var(--border-strong);
-      background: #fff;
-      color: var(--text-main);
-    }
-
-    .qty-btn.plus {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #fff;
-    }
-
-    .qty-val {
-      width: 24px;
-      text-align: center;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .cart-footer {
-      padding: 16px;
-      border-top: 1px solid var(--border-color);
-      background: var(--bg-subtle);
-    }
-
-    .cart-total-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .cart-total-row span:first-child {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    .cart-total-amount {
-      font-size: 24px;
-      font-weight: 900;
-      color: var(--text-main);
-    }
+    .cart-header { padding: 14px 16px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
+    .cart-header h2 { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .btn-clear-cart { min-height: 36px; padding: 0 10px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 700; color: var(--red); background: var(--red-bg); }
+    .cart-items-list { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 220px; }
+    .cart-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--text-muted); padding: 36px 16px; }
+    .cart-empty-icon { font-size: 38px; margin-bottom: 8px; opacity: 0.6; }
+    .cart-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-subtle); border: 1px solid var(--border-color); }
+    .cart-row-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .cart-row-title { font-size: 13px; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cart-row-sub { font-size: 12px; font-weight: 700; color: var(--brand); }
+    .qty-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .qty-btn { width: 36px; height: 36px; border-radius: 10px; font-size: 16px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); background: #fff; color: var(--text-main); }
+    .qty-btn.plus { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .qty-val { width: 24px; text-align: center; font-size: 14px; font-weight: 800; }
+    .cart-footer { padding: 16px; border-top: 1px solid var(--border-color); background: var(--bg-subtle); }
+    .cart-total-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .cart-total-row span:first-child { font-size: 14px; font-weight: 700; color: var(--text-secondary); }
+    .cart-total-amount { font-size: 24px; font-weight: 900; color: var(--text-main); }
 
     .btn-primary {
-      width: 100%;
-      min-height: 48px;
-      padding: 12px 18px;
-      border-radius: var(--radius-md);
-      background: var(--brand);
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.24);
+      width: 100%; min-height: 48px; padding: 12px 18px; border-radius: var(--radius-md);
+      background: var(--brand); color: #ffffff; font-size: 15px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.24);
     }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--brand-hover);
-    }
-
-    .btn-success {
-      background: var(--green);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.24);
-    }
-
+    .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
+    .btn-success { background: var(--green); color: #ffffff; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.24); }
     .btn-secondary {
-      min-height: 44px;
-      padding: 10px 16px;
-      border-radius: var(--radius-md);
-      background: var(--bg-muted);
-      color: var(--text-main);
-      font-size: 13px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      min-height: 44px; padding: 10px 16px; border-radius: var(--radius-md);
+      background: var(--bg-muted); color: var(--text-main); font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
+    .btn-danger { min-height: 40px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--red-bg); color: var(--red-text); font-size: 12px; font-weight: 700; }
 
-    .btn-danger {
-      min-height: 40px;
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--red-bg);
-      color: var(--red-text);
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    /* Mobile Floating Cart Bar (for screens <= 900px) */
-    #mobile-floating-bar {
-      display: none;
-    }
-
+    #mobile-floating-bar { display: none; }
     @media (max-width: 900px) {
-      .cart-panel {
-        position: static;
-        max-height: none;
-        margin-top: 16px;
-      }
-      #mobile-floating-bar {
-        display: block;
-        position: fixed;
-        bottom: 12px;
-        left: 12px;
-        right: 12px;
-        z-index: 90;
-      }
-      .floating-cart-btn {
-        width: 100%;
-        min-height: 54px;
-        padding: 10px 16px;
-        border-radius: var(--radius-lg);
-        background: #0f172a;
-        color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        box-shadow: var(--shadow-lg);
-      }
+      .cart-panel { position: static; max-height: none; margin-top: 16px; }
+      #mobile-floating-bar { display: block; position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 90; }
+      .floating-cart-btn { width: 100%; min-height: 54px; padding: 10px 16px; border-radius: var(--radius-lg); background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-lg); }
     }
 
-    /* =========================================================================
-       4. SHARED ADMIN / BACK-OFFICE CARDS, TABLES & KPI BLOCKS
-       ========================================================================= */
+    /* ADMIN CARDS & TABLES */
     .section-header-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: var(--shadow-sm);
+      background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+      padding: 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: var(--shadow-sm);
     }
+    .section-header-card h2 { font-size: 18px; font-weight: 800; color: var(--text-main); }
+    .section-header-card p { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-sm); }
+    .kpi-card.dark { background: linear-gradient(135deg, #0f172a, #1e293b); color: #ffffff; border: none; }
+    .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-secondary); }
+    .kpi-card.dark .kpi-label { color: #cbd5e1; }
+    .kpi-value { font-size: 24px; font-weight: 900; margin-top: 4px; color: var(--text-main); }
+    .kpi-card.dark .kpi-value { color: #4ade80; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
-    .section-header-card h2 {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
+    .table-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .table-scroll { width: 100%; overflow-x: auto; }
+    table.data-table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    table.data-table th { background: var(--bg-subtle); padding: 12px 14px; text-align: left; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); }
+    table.data-table td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+    table.data-table tr:last-child td { border-bottom: none; }
+    .action-btn-group { display: flex; align-items: center; gap: 6px; }
+    .btn-sm { min-height: 38px; padding: 6px 11px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-sm.restock { background: var(--green); color: #fff; }
+    .btn-sm.edit { background: var(--bg-muted); color: var(--text-main); }
+    .btn-sm.delete { background: var(--red-bg); color: var(--red-text); }
 
-    .section-header-card p {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
+    .admin-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+    .menu-admin-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; box-shadow: var(--shadow-sm); }
+    .recipe-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .recipe-tag { background: var(--bg-muted); color: var(--text-secondary); padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .margin-strip { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 10px; text-align: center; }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .kpi-card.dark {
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #ffffff;
-      border: none;
-    }
-
-    .kpi-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--text-secondary);
-    }
-
-    .kpi-card.dark .kpi-label {
-      color: #cbd5e1;
-    }
-
-    .kpi-value {
-      font-size: 24px;
-      font-weight: 900;
-      margin-top: 4px;
-      color: var(--text-main);
-    }
-
-    .kpi-card.dark .kpi-value {
-      color: #4ade80;
-    }
-
-    .kpi-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Responsive Table Wrapper for Stocks */
-    .table-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .table-scroll {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table.data-table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 760px;
-    }
-
-    table.data-table th {
-      background: var(--bg-subtle);
-      padding: 12px 14px;
-      text-align: left;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    table.data-table td {
-      padding: 12px 14px;
-      font-size: 13px;
-      border-bottom: 1px solid var(--border-color);
-      vertical-align: middle;
-    }
-
-    table.data-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    .action-btn-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-sm {
-      min-height: 38px;
-      padding: 6px 11px;
-      border-radius: var(--radius-sm);
-      font-size: 12px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .btn-sm.restock {
-      background: var(--green);
-      color: #fff;
-    }
-
-    .btn-sm.edit {
-      background: var(--bg-muted);
-      color: var(--text-main);
-    }
-
-    .btn-sm.delete {
-      background: var(--red-bg);
-      color: var(--red-text);
-    }
-
-    /* Menu Builder Cards Grid */
-    .admin-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 14px;
-    }
-
-    .menu-admin-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .recipe-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .recipe-tag {
-      background: var(--bg-muted);
-      color: var(--text-secondary);
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .margin-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 10px;
-      text-align: center;
-    }
-
-    /* =========================================================================
-       5. MODALS & FORMS
-       ========================================================================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 600;
-      background: rgba(15, 23, 42, 0.7);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-box {
-      background: var(--bg-card);
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      border-radius: var(--radius-xl);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow-lg);
-      animation: popIn 0.18s ease;
-    }
-
-    .modal-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-header h3 {
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .modal-close-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--bg-muted);
-      color: var(--text-secondary);
-      font-size: 18px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal-body {
-      padding: 18px 20px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .form-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .form-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    .form-control {
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-strong);
-      background: #ffffff;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .form-control:focus {
-      outline: none;
-      border-color: var(--brand);
-      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
-    }
-
-    /* Quick Cash Denominations Grid */
-    .denom-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .denom-btn {
-      min-height: 44px;
-      border-radius: var(--radius-md);
-      background: var(--bg-muted);
-      color: var(--text-main);
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .denom-btn.exact {
-      background: var(--green-bg);
-      color: var(--green-text);
-    }
-
-    /* Receipt Styling */
-    .receipt-paper {
-      background: #f8fafc;
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      font-family: "Courier New", Courier, monospace;
-      font-size: 13px;
-      color: #0f172a;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .receipt-line {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .receipt-divider {
-      border-top: 1px dashed var(--border-strong);
-      margin: 4px 0;
-    }
-
-    /* Reports Two-Column Layout */
-    .reports-split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 800px) {
-      .reports-split {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 10px;
-      border-radius: 999px;
-      background: var(--bg-muted);
-      overflow: hidden;
-      margin-top: 5px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--brand);
-      border-radius: 999px;
-    }
+    /* MODALS & FORMS */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 600; background: rgba(15, 23, 42, 0.7); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { background: var(--bg-card); width: 100%; max-width: 480px; max-height: 90vh; border-radius: var(--radius-xl); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); animation: popIn 0.18s ease; }
+    .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h3 { font-size: 16px; font-weight: 800; }
+    .modal-close-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-muted); color: var(--text-secondary); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+    .form-control { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-strong); background: #ffffff; font-size: 14px; font-weight: 600; color: var(--text-main); }
+    .form-control:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14); }
+    .denom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .denom-btn { min-height: 44px; border-radius: var(--radius-md); background: var(--bg-muted); color: var(--text-main); font-size: 13px; font-weight: 800; }
+    .denom-btn.exact { background: var(--green-bg); color: var(--green-text); }
+    .receipt-paper { background: #f8fafc; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); padding: 16px; font-family: "Courier New", Courier, monospace; font-size: 13px; color: #0f172a; display: flex; flex-direction: column; gap: 8px; }
+    .receipt-line { display: flex; justify-content: space-between; gap: 8px; }
+    .receipt-divider { border-top: 1px dashed var(--border-strong); margin: 4px 0; }
+    .reports-split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 800px) { .reports-split { grid-template-columns: 1fr; } }
+    .progress-track { width: 100%; height: 10px; border-radius: 999px; background: var(--bg-muted); overflow: hidden; margin-top: 5px; }
+    .progress-fill { height: 100%; background: var(--brand); border-radius: 999px; }
   </style>
 </head>
 <body>
 
-  <!-- TOAST NOTIFICATION BANNER -->
   <div id="toast-container"></div>
 
-  <!-- ===================================================================== -->
-  <!-- 1. ROLE-BASED PIN LOCK SCREEN                                         -->
-  <!-- ===================================================================== -->
+  <!-- 1. ROLE-BASED PIN LOCK SCREEN -->
   <div id="auth-screen">
     <div class="auth-card">
       <div class="auth-banner">
@@ -1279,17 +333,11 @@
       </div>
       <div class="auth-body">
         <div class="role-switcher">
-          <button type="button" id="role-tab-cashier" class="role-tab active" onclick="selectLoginRole('cashier')">
-            🧾 Cashier
-          </button>
-          <button type="button" id="role-tab-admin" class="role-tab" onclick="selectLoginRole('admin')">
-            🛡️ Admin
-          </button>
+          <button type="button" id="role-tab-cashier" class="role-tab active" onclick="selectLoginRole('cashier')">🧾 Cashier</button>
+          <button type="button" id="role-tab-admin" class="role-tab" onclick="selectLoginRole('admin')">🛡️ Admin</button>
         </div>
 
-        <p id="role-hint-text" class="pin-hint">
-          Enter your assigned 4-to-6 digit PIN
-        </p>
+        <p id="role-hint-text" class="pin-hint">Enter Cashier PIN (4-6 digits)</p>
 
         <div class="pin-dots" id="pin-dots">
           <div class="pin-dot"></div>
@@ -1323,11 +371,8 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 2. MAIN APPLICATION SHELL                                             -->
-  <!-- ===================================================================== -->
+  <!-- 2. MAIN APPLICATION SHELL -->
   <div id="app-shell" class="hidden">
-    <!-- TOP HEADER BAR -->
     <header class="top-header">
       <div class="header-left">
         <div class="header-icon">🍢</div>
@@ -1336,12 +381,16 @@
             <h1 id="header-store-name">DonsQuickKwek</h1>
             <span id="role-badge" class="role-badge cashier">CASHIER</span>
             <span id="header-user-name" style="font-size:12px;font-weight:700;color:var(--text-secondary);"></span>
+            <span id="cloud-sync-badge" class="sync-pill offline">💾 Local Only</span>
           </div>
           <div id="header-date-sales" class="header-sales-sub">Today's Sales: ₱0.00</div>
         </div>
       </div>
 
       <div class="header-actions">
+        <button type="button" id="manual-sync-btn" class="header-btn hidden" onclick="manualCloudSyncNow()">
+          🔄 Sync Now
+        </button>
         <button type="button" id="low-stock-pill" class="header-btn low-alert hidden" onclick="handleLowStockBadgeClick()">
           ⚠️ <span id="low-stock-count">0</span> Low Stock
         </button>
@@ -1354,25 +403,18 @@
       </div>
     </header>
 
-    <!-- NAVIGATION BAR (Role-Filtered) -->
     <nav id="main-nav" class="main-nav"></nav>
 
-    <!-- MAIN VIEWPORT -->
     <main class="main-viewport">
-
-      <!-- ================================================================= -->
-      <!-- VIEW 1: POS REGISTER (Cashier & Admin)                            -->
-      <!-- ================================================================= -->
+      <!-- VIEW 1: POS REGISTER -->
       <section id="view-pos" class="view-section">
         <div>
-          <!-- Search Bar -->
           <div class="search-box">
             <span>🔍</span>
             <input type="text" id="pos-search" class="search-input" oninput="renderPosMenu()"
               placeholder="Search kwek-kwek, fishball, kikiam, burger..." />
           </div>
 
-          <!-- Category Filter Pills -->
           <div class="category-pills" id="pos-categories">
             <button type="button" class="cat-pill active" onclick="setPosCategory('All', this)">All Items</button>
             <button type="button" class="cat-pill" onclick="setPosCategory('Street Food', this)">🍢 Street Food</button>
@@ -1380,19 +422,15 @@
             <button type="button" class="cat-pill" onclick="setPosCategory('Drinks & Add-ons', this)">🥤 Drinks & Add-ons</button>
           </div>
 
-          <!-- Touch Product Grid -->
           <div id="pos-menu-grid" class="product-grid"></div>
         </div>
 
-        <!-- Current Order Basket Panel -->
         <aside class="cart-panel" id="cart-panel-anchor">
           <div class="cart-header">
             <h2>🛒 Current Order</h2>
             <button type="button" class="btn-clear-cart" onclick="clearCart()">Clear All</button>
           </div>
-
           <div id="cart-items-list" class="cart-items-list"></div>
-
           <div class="cart-footer">
             <div class="cart-total-row">
               <span>Total Payable</span>
@@ -1404,7 +442,6 @@
           </div>
         </aside>
 
-        <!-- Mobile Quick-Jump Basket Bar -->
         <div id="mobile-floating-bar" class="hidden">
           <button type="button" class="floating-cart-btn" onclick="scrollToBasket()">
             <span style="font-weight:800;font-size:14px;">🛒 <span id="float-qty">0</span> Items in Order</span>
@@ -1413,9 +450,7 @@
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- VIEW 2: ORDERS & SALES HISTORY (Cashier & Admin)                  -->
-      <!-- ================================================================= -->
+      <!-- VIEW 2: ORDERS & SALES HISTORY -->
       <section id="view-orders" class="view-section" style="display:none;">
         <div class="section-header-card">
           <div>
@@ -1424,7 +459,7 @@
           </div>
           <select id="orders-date-filter" class="form-control" style="width:auto;min-width:160px;" onchange="renderOrdersView()">
             <option value="today">Today's Orders</option>
-            <option value="all">All Time Orders</option>
+            <option value="all" selected>All Time Orders</option>
           </select>
         </div>
 
@@ -1450,18 +485,14 @@
         <div id="orders-list-container" style="display:flex;flex-direction:column;gap:12px;"></div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- VIEW 3: EXPENSES TRACKER (Cashier & Admin)                        -->
-      <!-- ================================================================= -->
+      <!-- VIEW 3: EXPENSES TRACKER -->
       <section id="view-expenses" class="view-section" style="display:none;">
         <div class="section-header-card">
           <div>
             <h2>Daily Expenses & Outflows</h2>
             <p>Track ice, cooking oil, LPG gas, skewers, packaging, and stock purchases.</p>
           </div>
-          <button type="button" class="btn-primary" style="width:auto;" onclick="openExpenseModal()">
-            + Log Expense
-          </button>
+          <button type="button" class="btn-primary" style="width:auto;" onclick="openExpenseModal()">+ Log Expense</button>
         </div>
 
         <div class="kpi-grid">
@@ -1491,21 +522,16 @@
         <div id="expenses-list-container" style="display:flex;flex-direction:column;gap:10px;"></div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- VIEW 4: STOCKS / RAW INGREDIENTS INVENTORY (Admin Only)           -->
-      <!-- ================================================================= -->
+      <!-- VIEW 4: STOCKS / RAW INGREDIENTS INVENTORY -->
       <section id="view-stocks" class="view-section" style="display:none;">
         <div class="section-header-card">
           <div>
             <h2>Stocks & Raw Ingredients Inventory</h2>
             <p>Manage raw ingredient stock levels, unit costs, restocks, and low-stock thresholds.</p>
           </div>
-          <button type="button" class="btn-primary" style="width:auto;" onclick="openIngredientModal()">
-            + Add New Ingredient
-          </button>
+          <button type="button" class="btn-primary" style="width:auto;" onclick="openIngredientModal()">+ Add New Ingredient</button>
         </div>
 
-        <!-- Stocks Summary KPIs -->
         <div class="kpi-grid">
           <div class="kpi-card">
             <div class="kpi-label">Total Ingredients</div>
@@ -1521,7 +547,6 @@
           </div>
         </div>
 
-        <!-- Search & Filter Bar -->
         <div class="section-header-card" style="padding:12px 16px;">
           <input type="text" id="inv-search" class="search-input" style="max-width:340px;" oninput="renderStocksView()"
             placeholder="Search raw ingredient name..." />
@@ -1533,13 +558,10 @@
               <option value="Drinks & Sauces">Drinks & Sauces</option>
               <option value="Packaging & Supplies">Packaging & Supplies</option>
             </select>
-            <button type="button" id="inv-low-filter-btn" class="btn-secondary" onclick="toggleLowStockFilter()">
-              ⚠️ Low Stock Only
-            </button>
+            <button type="button" id="inv-low-filter-btn" class="btn-secondary" onclick="toggleLowStockFilter()">⚠️ Low Stock Only</button>
           </div>
         </div>
 
-        <!-- Stocks Editable Table -->
         <div class="table-card">
           <div class="table-scroll">
             <table class="data-table">
@@ -1560,26 +582,20 @@
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- VIEW 5: MENU & RECIPE BUILDER (Admin Only)                        -->
-      <!-- ================================================================= -->
+      <!-- VIEW 5: MENU & RECIPE BUILDER -->
       <section id="view-menu" class="view-section" style="display:none;">
         <div class="section-header-card">
           <div>
             <h2>POS Menu & Recipe Builder</h2>
             <p>Add or edit POS items and link raw ingredients so every sale deducts stock automatically.</p>
           </div>
-          <button type="button" class="btn-primary" style="width:auto;" onclick="openMenuModal()">
-            + Add Menu Item
-          </button>
+          <button type="button" class="btn-primary" style="width:auto;" onclick="openMenuModal()">+ Add Menu Item</button>
         </div>
 
         <div id="admin-menu-grid" class="admin-cards-grid"></div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- VIEW 6: REPORTS & ANALYTICS (Admin Only)                          -->
-      <!-- ================================================================= -->
+      <!-- VIEW 6: REPORTS & ANALYTICS -->
       <section id="view-reports" class="view-section" style="display:none;">
         <div class="section-header-card">
           <div>
@@ -1588,7 +604,7 @@
           </div>
           <select id="report-period" class="form-control" style="width:auto;min-width:150px;" onchange="renderReportsView()">
             <option value="today">Today</option>
-            <option value="all">All Time</option>
+            <option value="all" selected>All Time</option>
           </select>
         </div>
 
@@ -1616,13 +632,10 @@
         </div>
 
         <div class="reports-split">
-          <!-- Top Selling Street Food Breakdown -->
           <div class="kpi-card">
             <h3 style="font-size:15px;font-weight:800;margin-bottom:14px;">🔥 Top Selling Street Food & Burgers</h3>
             <div id="rep-bestsellers" style="display:flex;flex-direction:column;gap:12px;"></div>
           </div>
-
-          <!-- Low Stock Restock Shopping List -->
           <div class="kpi-card">
             <h3 style="font-size:15px;font-weight:800;margin-bottom:14px;">🛒 Low Stock Restock Shopping List</h3>
             <div id="rep-shopping-list" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -1630,18 +643,46 @@
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- VIEW 7: SETTINGS & DATABASE BACKUP (Admin Only)                   -->
-      <!-- ================================================================= -->
+      <!-- VIEW 7: SETTINGS, CLOUD SYNC & USER PINS -->
       <section id="view-settings" class="view-section" style="display:none;">
         <div class="section-header-card">
           <div>
-            <h2>Store Settings, Staff PINs & Local Database</h2>
-            <p>Configure DonsQuickKwek store details, manage Admin & Cashier PIN accounts, and export/import backups.</p>
+            <h2>Cloud Auto-Sync, Staff PINs & Database</h2>
+            <p>Connect Firebase Realtime Database for live multi-tablet syncing, manage PINs, and export backups.</p>
           </div>
         </div>
 
-        <!-- Multi-User PIN Management Card -->
+        <!-- CLOUD AUTO-SYNC CARD (FIREBASE REALTIME DB) -->
+        <div class="kpi-card" style="margin-bottom:16px;border-color:var(--blue-bg);background:#f8fbff;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+            <div>
+              <h3 style="font-size:16px;font-weight:800;color:var(--blue-text);">☁️ Online Cloud Auto-Sync (Firebase Realtime Database)</h3>
+              <p style="font-size:12px;color:var(--text-secondary);">Paste your Firebase Realtime Database URL so all sales, stocks, expenses, and PINs auto-sync across tablets in real time.</p>
+            </div>
+            <span id="settings-sync-status" class="sync-pill offline">Not Connected</span>
+          </div>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <label class="form-label">Firebase Realtime Database URL</label>
+            <input type="url" id="set-firebase-url" class="form-control"
+              placeholder="https://donsquickkwek-pos-default-rtdb.asia-southeast1.firebasedatabase.app" />
+            <div style="font-size:11px;color:var(--text-muted);">Every sale, restock, expense, or PIN edit automatically uploads to <code>/pos_data.json</code> and refreshes every 8 seconds.</div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn-primary" style="width:auto;background:var(--blue);" onclick="connectAndPushFirebase()">
+              ☁️ Save URL & Upload Local Data to Cloud
+            </button>
+            <button type="button" class="btn-secondary" onclick="pullFromFirebase(true)">
+              ⬇️ Pull Latest Data from Cloud
+            </button>
+            <button type="button" class="btn-danger" onclick="disconnectFirebase()">
+              Disconnect Cloud
+            </button>
+          </div>
+        </div>
+
+        <!-- MULTI-USER PIN MANAGEMENT CARD -->
         <div class="kpi-card" style="margin-bottom:16px;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
             <div>
@@ -1649,12 +690,8 @@
               <p style="font-size:12px;color:var(--text-secondary);">Add or modify Cashier & Admin users (4 to 6 digit numeric PINs).</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="toggle-pins-btn" class="btn-secondary" onclick="toggleShowUserPins()">
-                👁️ Show PINs
-              </button>
-              <button type="button" class="btn-primary" style="width:auto;" onclick="openUserModal()">
-                + Add User Account
-              </button>
+              <button type="button" id="toggle-pins-btn" class="btn-secondary" onclick="toggleShowUserPins()">👁️ Show PINs</button>
+              <button type="button" class="btn-primary" style="width:auto;" onclick="openUserModal()">+ Add User Account</button>
             </div>
           </div>
 
@@ -1674,58 +711,40 @@
         </div>
 
         <div class="reports-split">
-          <!-- Store Branding Configuration -->
           <div class="kpi-card" style="display:flex;flex-direction:column;gap:14px;">
             <h3 style="font-size:15px;font-weight:800;">🏪 Store Branding Settings</h3>
-
             <div class="form-group">
               <label class="form-label">Store Name *</label>
               <input type="text" id="set-store-name" class="form-control" placeholder="DonsQuickKwek" />
             </div>
-
             <div class="form-group">
               <label class="form-label">Store Subtitle / Tagline</label>
               <input type="text" id="set-store-subtitle" class="form-control" placeholder="Offline Android Tablet & Mobile POS" />
             </div>
-
-            <button type="button" class="btn-primary" onclick="saveStoreSettings()">
-              Save Store Settings
-            </button>
+            <button type="button" class="btn-primary" onclick="saveStoreSettings()">Save Store Settings</button>
           </div>
 
-          <!-- Database Backup & Reset -->
           <div class="kpi-card" style="display:flex;flex-direction:column;gap:14px;">
-            <h3 style="font-size:15px;font-weight:800;">💾 Offline Database Backup & Restore</h3>
+            <h3 style="font-size:15px;font-weight:800;">💾 Local Database Backup & Restore</h3>
             <p style="font-size:13px;color:var(--text-secondary);">
-              All inventory, menu items, users, orders, and expenses are stored offline in this device's browser database (<code>donsquickkwek_pos_db_v1</code>). Export regular JSON backups for safekeeping.
+              Export a JSON snapshot of your current store data or restore from a saved backup file.
             </p>
-
-            <button type="button" class="btn-primary btn-success" onclick="exportDatabaseJSON()">
-              ⬇️ Export JSON Database Backup
-            </button>
-
+            <button type="button" class="btn-primary btn-success" onclick="exportDatabaseJSON()">⬇️ Export JSON Database Backup</button>
             <label class="btn-secondary" style="width:100%;cursor:pointer;border:1px solid var(--border-strong);">
               ⬆️ Import / Restore JSON Backup
               <input type="file" accept=".json" style="display:none;" onchange="importDatabaseJSON(event)" />
             </label>
-
             <hr style="border:none;border-top:1px solid var(--border-color);margin:4px 0;" />
-
             <button type="button" class="btn-danger" style="min-height:46px;font-size:13px;" onclick="openResetConfirmModal()">
-              🔄 Reset to Default Starter Data
+              🔄 Reset to Dec 8 Backup Baseline
             </button>
           </div>
         </div>
       </section>
-
     </main>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODALS                                                                -->
-  <!-- ===================================================================== -->
-
-  <!-- 1. CHECKOUT & PAYMENT MODAL -->
+  <!-- MODALS -->
   <div id="checkout-modal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header" style="background:#0f172a;color:#fff;">
@@ -1737,18 +756,15 @@
           <div style="font-size:11px;font-weight:800;color:var(--brand);text-transform:uppercase;">Total Payable</div>
           <div id="checkout-total-due" style="font-size:28px;font-weight:900;color:var(--text-main);">₱0.00</div>
         </div>
-
         <div class="role-switcher" style="margin-bottom:0;">
           <button type="button" id="pay-method-cash" class="role-tab active" onclick="setPaymentMethod('Cash')">💵 Cash</button>
           <button type="button" id="pay-method-gcash" class="role-tab" onclick="setPaymentMethod('GCash')">📱 GCash / QR</button>
         </div>
-
         <div id="cash-tender-section" style="display:flex;flex-direction:column;gap:10px;">
           <div class="form-group">
             <label class="form-label">Cash Tendered (₱)</label>
             <input type="number" id="cash-tendered-input" class="form-control" style="font-size:20px;font-weight:900;" oninput="calculateChange()" />
           </div>
-
           <div class="denom-grid">
             <button type="button" class="denom-btn exact" onclick="setExactTender()">Exact</button>
             <button type="button" class="denom-btn" onclick="setTenderAmount(20)">₱20</button>
@@ -1757,17 +773,14 @@
             <button type="button" class="denom-btn" onclick="setTenderAmount(200)">₱200</button>
             <button type="button" class="denom-btn" onclick="setTenderAmount(500)">₱500</button>
           </div>
-
           <div style="background:var(--bg-muted);padding:12px 14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;">
             <span style="font-size:13px;font-weight:700;color:var(--text-secondary);">Change Due:</span>
             <span id="checkout-change-due" style="font-size:20px;font-weight:900;color:var(--green);">₱0.00</span>
           </div>
         </div>
-
         <div id="gcash-info-section" class="hidden" style="background:var(--blue-bg);color:var(--blue-text);padding:14px;border-radius:12px;text-align:center;font-size:13px;font-weight:700;">
           Verify customer's GCash payment confirmation before completing order.
         </div>
-
         <button type="button" id="confirm-payment-btn" class="btn-primary btn-success" onclick="finalizeCheckout()">
           ✓ Confirm Order & Deduct Stock
         </button>
@@ -1775,7 +788,6 @@
     </div>
   </div>
 
-  <!-- 2. DIGITAL RECEIPT MODAL -->
   <div id="receipt-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:380px;">
       <div class="modal-header" style="background:var(--green);color:#fff;">
@@ -1792,7 +804,6 @@
     </div>
   </div>
 
-  <!-- 3. ADD / EDIT INGREDIENT MODAL (Admin) -->
   <div id="ingredient-modal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
@@ -1803,9 +814,8 @@
         <input type="hidden" id="ing-id" />
         <div class="form-group">
           <label class="form-label">Ingredient Name *</label>
-          <input type="text" id="ing-name" class="form-control" required placeholder="e.g., Quail Eggs, Fishballs, Burger Buns" />
+          <input type="text" id="ing-name" class="form-control" required />
         </div>
-
         <div class="form-row-2">
           <div class="form-group">
             <label class="form-label">Category *</label>
@@ -1829,7 +839,6 @@
             </select>
           </div>
         </div>
-
         <div class="form-row-2">
           <div class="form-group">
             <label class="form-label">Current Stock *</label>
@@ -1840,12 +849,10 @@
             <input type="number" step="0.01" min="0" id="ing-min" class="form-control" required />
           </div>
         </div>
-
         <div class="form-group">
           <label class="form-label">Unit Cost (₱ per unit) *</label>
           <input type="number" step="0.01" min="0" id="ing-cost" class="form-control" required />
         </div>
-
         <div class="form-row-2" style="margin-top:6px;">
           <button type="button" class="btn-secondary" onclick="closeIngredientModal()">Cancel</button>
           <button type="submit" class="btn-primary">Save Ingredient</button>
@@ -1854,7 +861,6 @@
     </div>
   </div>
 
-  <!-- 4. RESTOCK INGREDIENT MODAL (Admin) -->
   <div id="restock-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:400px;">
       <div class="modal-header">
@@ -1867,28 +873,23 @@
           <div id="restock-ing-name" style="font-weight:800;font-size:15px;">Ingredient</div>
           <div id="restock-ing-current" style="font-size:12px;color:var(--text-secondary);margin-top:2px;">Current: 0</div>
         </div>
-
         <div class="form-group">
           <label class="form-label">Quantity to Add *</label>
           <input type="number" step="0.01" min="0.01" id="restock-qty" class="form-control" style="font-size:18px;font-weight:900;" oninput="updateRestockCostPreview()" required />
         </div>
-
         <div class="form-group">
           <label class="form-label">Total Purchase Cost (₱) *</label>
           <input type="number" step="0.01" min="0" id="restock-total-cost" class="form-control" required />
         </div>
-
         <label style="display:flex;align-items:center;gap:10px;background:var(--amber-bg);padding:10px 12px;border-radius:10px;cursor:pointer;">
           <input type="checkbox" id="restock-log-expense" checked style="width:18px;height:18px;accent-color:var(--brand);" />
           <span style="font-size:12px;font-weight:700;color:var(--amber-text);">Auto-log purchase into Daily Expenses</span>
         </label>
-
         <button type="submit" class="btn-primary btn-success">Confirm Restock</button>
       </form>
     </div>
   </div>
 
-  <!-- 5. ADD / EDIT MENU ITEM & RECIPE BUILDER MODAL (Admin) -->
   <div id="menu-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:540px;">
       <div class="modal-header">
@@ -1897,18 +898,16 @@
       </div>
       <form onsubmit="saveMenuForm(event)" class="modal-body">
         <input type="hidden" id="menu-item-id" />
-
         <div style="display:grid;grid-template-columns:80px 1fr;gap:10px;">
           <div class="form-group">
-            <label class="form-label">Emoji Icon</label>
+            <label class="form-label">Emoji</label>
             <input type="text" id="menu-item-icon" class="form-control" value="🍢" maxlength="4" style="text-align:center;font-size:20px;" />
           </div>
           <div class="form-group">
             <label class="form-label">Menu Item Name *</label>
-            <input type="text" id="menu-item-name" class="form-control" required placeholder="e.g., Kwek-Kwek (4 pcs)" />
+            <input type="text" id="menu-item-name" class="form-control" required />
           </div>
         </div>
-
         <div class="form-row-2">
           <div class="form-group">
             <label class="form-label">Category *</label>
@@ -1923,32 +922,24 @@
             <input type="number" step="0.50" min="0" id="menu-item-price" class="form-control" required oninput="updateRecipeMarginPreview()" />
           </div>
         </div>
-
         <label style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-subtle);padding:10px 14px;border-radius:12px;border:1px solid var(--border-color);cursor:pointer;">
           <span style="font-size:13px;font-weight:700;">Active / Available on Cashier POS</span>
           <input type="checkbox" id="menu-item-active" checked style="width:20px;height:20px;accent-color:var(--brand);" />
         </label>
-
-        <!-- Recipe Ingredients Builder -->
         <div style="border-top:1px solid var(--border-color);padding-top:12px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
             <div>
               <div style="font-size:12px;font-weight:800;text-transform:uppercase;">Recipe Ingredients (Per 1 Order Sold)</div>
               <div style="font-size:11px;color:var(--text-secondary);">Automatically deducted from Stocks on checkout</div>
             </div>
-            <button type="button" class="btn-sm" style="background:var(--brand-light);color:var(--brand);" onclick="addRecipeRow()">
-              + Add Ingredient
-            </button>
+            <button type="button" class="btn-sm" style="background:var(--brand-light);color:var(--brand);" onclick="addRecipeRow()">+ Add Ingredient</button>
           </div>
-
           <div id="recipe-rows-container" style="display:flex;flex-direction:column;gap:8px;"></div>
-
           <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--green-bg);color:var(--green-text);font-size:12px;font-weight:700;display:flex;justify-content:space-between;">
             <span>Unit Food Cost: <strong id="recipe-unit-cost">₱0.00</strong></span>
             <span>Margin: <strong id="recipe-unit-margin">0% (₱0.00)</strong></span>
           </div>
         </div>
-
         <div class="form-row-2" style="margin-top:6px;">
           <button type="button" class="btn-secondary" onclick="closeMenuModal()">Cancel</button>
           <button type="submit" class="btn-primary">Save Menu Item</button>
@@ -1957,7 +948,6 @@
     </div>
   </div>
 
-  <!-- 6. LOG EXPENSE MODAL (Cashier & Admin) -->
   <div id="expense-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:420px;">
       <div class="modal-header">
@@ -1967,7 +957,7 @@
       <form onsubmit="saveExpenseForm(event)" class="modal-body">
         <div class="form-group">
           <label class="form-label">Description *</label>
-          <input type="text" id="exp-desc" class="form-control" required placeholder="e.g., 2 bags tube ice, 1L cooking oil" />
+          <input type="text" id="exp-desc" class="form-control" required />
         </div>
         <div class="form-row-2">
           <div class="form-group">
@@ -1982,12 +972,12 @@
           </div>
           <div class="form-group">
             <label class="form-label">Amount (₱) *</label>
-            <input type="number" step="0.01" min="0.01" id="exp-amount" class="form-control" required placeholder="0.00" />
+            <input type="number" step="0.01" min="0.01" id="exp-amount" class="form-control" required />
           </div>
         </div>
         <div class="form-group">
           <label class="form-label">Notes (Optional)</label>
-          <input type="text" id="exp-notes" class="form-control" placeholder="Supplier or receipt details" />
+          <input type="text" id="exp-notes" class="form-control" />
         </div>
         <div class="form-row-2">
           <button type="button" class="btn-secondary" onclick="closeExpenseModal()">Cancel</button>
@@ -1997,7 +987,6 @@
     </div>
   </div>
 
-  <!-- 7. CONFIRMATION DIALOG MODAL -->
   <div id="confirm-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:340px;text-align:center;">
       <div class="modal-body">
@@ -2012,7 +1001,6 @@
     </div>
   </div>
 
-  <!-- 8. ADD / EDIT USER PIN ACCOUNT MODAL (Admin) -->
   <div id="user-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:400px;">
       <div class="modal-header">
@@ -2023,9 +1011,8 @@
         <input type="hidden" id="user-form-id" />
         <div class="form-group">
           <label class="form-label">Staff / User Name *</label>
-          <input type="text" id="user-form-name" class="form-control" required placeholder="e.g., Don, Maria (Cashier 1)" />
+          <input type="text" id="user-form-name" class="form-control" required />
         </div>
-
         <div class="form-group">
           <label class="form-label">Access Role *</label>
           <select id="user-form-role" class="form-control">
@@ -2033,14 +1020,11 @@
             <option value="admin">Admin (Full Back Office & Settings)</option>
           </select>
         </div>
-
         <div class="form-group">
           <label class="form-label">Access PIN (4 to 6 digits) *</label>
           <input type="password" inputmode="numeric" pattern="\d{4,6}" maxlength="6" id="user-form-pin" class="form-control"
             style="font-family:monospace;font-size:18px;letter-spacing:4px;" required placeholder="••••" />
-          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Must be 4 to 6 numeric digits and unique across all users.</div>
         </div>
-
         <div class="form-row-2" style="margin-top:6px;">
           <button type="button" class="btn-secondary" onclick="closeUserModal()">Cancel</button>
           <button type="submit" class="btn-primary">Save User</button>
@@ -2049,175 +1033,115 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- PURE VANILLA JAVASCRIPT ENGINE (100% OFFLINE LOCALSTORAGE DB)         -->
-  <!-- ===================================================================== -->
   <script>
     const DB_KEY = 'donsquickkwek_pos_db_v1';
+    const CLOUD_URL_KEY = 'donsquickkwek_firebase_url_v1';
 
     /**
-     * DonsQuickKwek Default Starter Data
+     * Pre-loaded with your exact Dec 8, 2026 DonsQuickKwek Backup JSON
      */
     function getDefaultDatabase() {
       return {
-        settings: {
-          storeName: 'DonsQuickKwek',
-          storeSubtitle: 'Offline Android Tablet & Mobile POS'
+        "settings": {
+          "storeName": "DonsQuickKwek",
+          "storeSubtitle": "Offline Android Tablet & Mobile POS"
         },
-        users: [
-          { id: 'usr_admin_1', name: 'Owner / Admin', role: 'admin', pin: '0000' },
-          { id: 'usr_cashier_1', name: 'Cashier 1', role: 'cashier', pin: '1234' }
+        "users": [
+          { "id": "usr_admin_1", "name": "Owner / Admin", "role": "admin", "pin": "0000" },
+          { "id": "usr_cashier_1", "name": "Ken", "role": "cashier", "pin": "1234" },
+          { "id": "usr_1796702449819", "name": "Mariz/Nina", "role": "cashier", "pin": "5678" }
         ],
-        ingredients: [
-          { id: 'ing_quail', name: 'Quail Eggs', category: 'Street Food', unit: 'pcs', stock: 150, minStock: 30, costPerUnit: 2.50 },
-          { id: 'ing_batter', name: 'Orange Batter Mix', category: 'Street Food', unit: 'g', stock: 2000, minStock: 400, costPerUnit: 0.12 },
-          { id: 'ing_fishball', name: 'Fishballs', category: 'Street Food', unit: 'pcs', stock: 300, minStock: 60, costPerUnit: 0.80 },
-          { id: 'ing_kikiam', name: 'Kikiam Rolls', category: 'Street Food', unit: 'pcs', stock: 150, minStock: 30, costPerUnit: 1.50 },
-          { id: 'ing_squidball', name: 'Squid Balls', category: 'Street Food', unit: 'pcs', stock: 150, minStock: 30, costPerUnit: 1.80 },
-          { id: 'ing_cheeseball', name: 'Cheese Balls', category: 'Street Food', unit: 'pcs', stock: 120, minStock: 25, costPerUnit: 2.20 },
-          { id: 'ing_patty', name: 'Burger Patties', category: 'Burgers', unit: 'pcs', stock: 50, minStock: 12, costPerUnit: 12.00 },
-          { id: 'ing_bun', name: 'Burger Buns', category: 'Burgers', unit: 'pcs', stock: 50, minStock: 12, costPerUnit: 5.00 },
-          { id: 'ing_cheese', name: 'Sliced Cheese', category: 'Burgers', unit: 'pcs', stock: 40, minStock: 10, costPerUnit: 4.50 },
-          { id: 'ing_dressing', name: 'Burger Dressing/Coleslaw', category: 'Burgers', unit: 'g', stock: 1000, minStock: 200, costPerUnit: 0.15 },
-          { id: 'ing_gulaman', name: 'Gulaman Mix & Cups', category: 'Drinks & Sauces', unit: 'pcs', stock: 30, minStock: 8, costPerUnit: 4.00 },
-          { id: 'ing_skewer', name: 'Bamboo Skewers', category: 'Packaging & Supplies', unit: 'pcs', stock: 500, minStock: 80, costPerUnit: 0.20 },
-          { id: 'ing_cup', name: 'Paper Cups/Plates', category: 'Packaging & Supplies', unit: 'pcs', stock: 200, minStock: 40, costPerUnit: 0.80 },
-          { id: 'ing_sauce', name: 'Sweet & Spicy Sauce', category: 'Drinks & Sauces', unit: 'ml', stock: 2000, minStock: 400, costPerUnit: 0.08 }
+        "ingredients": [
+          { "id": "ing_quail", "name": "Quail Eggs", "category": "Street Food", "unit": "pcs", "stock": 61, "minStock": 0, "costPerUnit": 2.5 },
+          { "id": "ing_batter", "name": "Harina", "category": "Drinks & Sauces", "unit": "g", "stock": 2000, "minStock": 500, "costPerUnit": 0.04 },
+          { "id": "ing_fishball", "name": "Fishballs", "category": "Street Food", "unit": "pcs", "stock": 6, "minStock": 60, "costPerUnit": 0.4 },
+          { "id": "ing_kikiam", "name": "Kikiam", "category": "Street Food", "unit": "pcs", "stock": 5, "minStock": 30, "costPerUnit": 0.98 },
+          { "id": "ing_squidball", "name": "Squid Balls", "category": "Street Food", "unit": "pcs", "stock": 2, "minStock": 0, "costPerUnit": 1.26 },
+          { "id": "ing_cheeseball", "name": "Chicken Balls", "category": "Street Food", "unit": "pcs", "stock": 3, "minStock": 25, "costPerUnit": 1.26 },
+          { "id": "ing_patty", "name": "Burger Patties 50g", "category": "Burgers", "unit": "pcs", "stock": 173.9, "minStock": 12, "costPerUnit": 10 },
+          { "id": "ing_bun", "name": "Burger Buns", "category": "Burgers", "unit": "pcs", "stock": 49.9, "minStock": 12, "costPerUnit": 2.57 },
+          { "id": "ing_gulaman", "name": "Gulaman Mix", "category": "Drinks & Sauces", "unit": "packs", "stock": 0, "minStock": 0, "costPerUnit": 110 },
+          { "id": "ing_skewer", "name": "Bamboo Skewers", "category": "Packaging & Supplies", "unit": "pcs", "stock": 106, "minStock": 20, "costPerUnit": 1 },
+          { "id": "ing_1796691214680", "name": "Burger Patty Pounder", "category": "Street Food", "unit": "pcs", "stock": 31, "minStock": 10, "costPerUnit": 20 },
+          { "id": "ing_1796691505393", "name": "Lettuce", "category": "Burgers", "unit": "g", "stock": 800, "minStock": 100, "costPerUnit": 112 },
+          { "id": "ing_1796692086156", "name": "Sugar", "category": "Drinks & Sauces", "unit": "g", "stock": 3000, "minStock": 50, "costPerUnit": 0.65 },
+          { "id": "ing_1796692229312", "name": "Soy sauce", "category": "Drinks & Sauces", "unit": "ml", "stock": 3700, "minStock": 1000, "costPerUnit": 0.2 },
+          { "id": "ing_1796692621110", "name": "Vinegar", "category": "Drinks & Sauces", "unit": "ml", "stock": 3700, "minStock": 1000, "costPerUnit": 0.21 },
+          { "id": "ing_1796695750640", "name": "Cornstarch", "category": "Street Food", "unit": "g", "stock": 2000, "minStock": 500, "costPerUnit": 0.05 },
+          { "id": "ing_1796695906656", "name": "Tomato", "category": "Burgers", "unit": "g", "stock": 1000, "minStock": 500, "costPerUnit": 0.08 },
+          { "id": "ing_1796696168064", "name": "Cheese powder", "category": "Drinks & Sauces", "unit": "packs", "stock": 2, "minStock": 1, "costPerUnit": 35 },
+          { "id": "ing_1796696235713", "name": "Bbq powder", "category": "Street Food", "unit": "packs", "stock": 2, "minStock": 1, "costPerUnit": 40 },
+          { "id": "ing_1796696260522", "name": "Sourcream powder", "category": "Street Food", "unit": "packs", "stock": 2, "minStock": 1, "costPerUnit": 40 },
+          { "id": "ing_1796696478452", "name": "12 oz", "category": "Packaging & Supplies", "unit": "packs", "stock": 1, "minStock": 1, "costPerUnit": 25 },
+          { "id": "ing_1796696502482", "name": "16oz", "category": "Street Food", "unit": "packs", "stock": 1, "minStock": 0, "costPerUnit": 38 },
+          { "id": "ing_1796696555051", "name": "8 oz", "category": "Street Food", "unit": "packs", "stock": 1, "minStock": 0, "costPerUnit": 20 },
+          { "id": "ing_1796696624574", "name": "Magic big", "category": "Drinks & Sauces", "unit": "packs", "stock": 2, "minStock": 0, "costPerUnit": 78 },
+          { "id": "ing_1796696754273", "name": "Mayo", "category": "Burgers", "unit": "ml", "stock": 3700, "minStock": 1500, "costPerUnit": 0.12 },
+          { "id": "ing_1796697534234", "name": "Pickles", "category": "Burgers", "unit": "packs", "stock": 2, "minStock": 1, "costPerUnit": 35 },
+          { "id": "ing_1796697602255", "name": "Evap", "category": "Drinks & Sauces", "unit": "bottles", "stock": 3, "minStock": 1, "costPerUnit": 33 },
+          { "id": "ing_1796697738192", "name": "ketchup", "category": "Burgers", "unit": "ml", "stock": 3700, "minStock": 1000, "costPerUnit": 0.02 },
+          { "id": "ing_1796697941555", "name": "Cooking Oil", "category": "Packaging & Supplies", "unit": "ml", "stock": 3700, "minStock": 1000, "costPerUnit": 0.08 },
+          { "id": "ing_1796698069410", "name": "Food color orange", "category": "Packaging & Supplies", "unit": "bottles", "stock": 1, "minStock": 0, "costPerUnit": 95 },
+          { "id": "ing_1796698127594", "name": "Mustard", "category": "Drinks & Sauces", "unit": "bottles", "stock": 0, "minStock": 0, "costPerUnit": 150 },
+          { "id": "ing_1796699617455", "name": "Egg", "category": "Burgers", "unit": "pcs", "stock": 18, "minStock": 10, "costPerUnit": 8 }
         ],
-        menu: [
-          {
-            id: 'menu_kwekkwek',
-            name: 'Kwek-Kwek (4 pcs)',
-            category: 'Street Food',
-            price: 20.00,
-            icon: '🟠',
-            active: true,
-            recipe: [
-              { ingredientId: 'ing_quail', qty: 4 },
-              { ingredientId: 'ing_batter', qty: 30 },
-              { ingredientId: 'ing_skewer', qty: 1 },
-              { ingredientId: 'ing_cup', qty: 1 }
-            ]
-          },
-          {
-            id: 'menu_fishball',
-            name: 'Fishball (6 pcs)',
-            category: 'Street Food',
-            price: 10.00,
-            icon: '🍡',
-            active: true,
-            recipe: [
-              { ingredientId: 'ing_fishball', qty: 6 },
-              { ingredientId: 'ing_skewer', qty: 1 },
-              { ingredientId: 'ing_cup', qty: 1 }
-            ]
-          },
-          {
-            id: 'menu_kikiam',
-            name: 'Kikiam (4 pcs)',
-            category: 'Street Food',
-            price: 15.00,
-            icon: '🌭',
-            active: true,
-            recipe: [
-              { ingredientId: 'ing_kikiam', qty: 4 },
-              { ingredientId: 'ing_skewer', qty: 1 },
-              { ingredientId: 'ing_cup', qty: 1 }
-            ]
-          },
-          {
-            id: 'menu_squidball',
-            name: 'Squid Ball (4 pcs)',
-            category: 'Street Food',
-            price: 15.00,
-            icon: '⚪',
-            active: true,
-            recipe: [
-              { ingredientId: 'ing_squidball', qty: 4 },
-              { ingredientId: 'ing_skewer', qty: 1 },
-              { ingredientId: 'ing_cup', qty: 1 }
-            ]
-          },
-          {
-            id: 'menu_cheeseball',
-            name: 'Cheese Ball (4 pcs)',
-            category: 'Street Food',
-            price: 20.00,
-            icon: '🟡',
-            active: true,
-            recipe: [
-              { ingredientId: 'ing_cheeseball', qty: 4 },
-              { ingredientId: 'ing_skewer', qty: 1 },
-              { ingredientId: 'ing_cup', qty: 1 }
-            ]
-          },
-          {
-            id: 'menu_burger',
-            name: 'Classic Street Burger',
-            category: 'Burgers',
-            price: 35.00,
-            icon: '🍔',
-            active: true,
-            recipe: [
-              { ingredientId: 'ing_patty', qty: 1 },
-              { ingredientId: 'ing_bun', qty: 1 },
-              { ingredientId: 'ing_dressing', qty: 20 }
-            ]
-          },
-          {
-            id: 'menu_cheeseburger',
-            name: 'Cheesy Street Burger',
-            category: 'Burgers',
-            price: 45.00,
-            icon: '🧀',
-            active: true,
-            recipe: [
-              { ingredientId: 'ing_patty', qty: 1 },
-              { ingredientId: 'ing_bun', qty: 1 },
-              { ingredientId: 'ing_cheese', qty: 1 },
-              { ingredientId: 'ing_dressing', qty: 20 }
-            ]
-          },
-          {
-            id: 'menu_gulaman',
-            name: 'Ice Cold Gulaman',
-            category: 'Drinks & Add-ons',
-            price: 15.00,
-            icon: '🥤',
-            active: true,
-            recipe: [
-              { ingredientId: 'ing_gulaman', qty: 1 }
-            ]
-          },
-          {
-            id: 'menu_extrasauce',
-            name: 'Extra Spicy Sauce Cup',
-            category: 'Drinks & Add-ons',
-            price: 5.00,
-            icon: '🌶️',
-            active: true,
-            recipe: [
-              { ingredientId: 'ing_sauce', qty: 50 },
-              { ingredientId: 'ing_cup', qty: 1 }
-            ]
-          }
+        "menu": [
+          { "id": "menu_kwekkwek", "name": "Kwek-Kwek (3 pcs)", "category": "Street Food", "price": 20, "icon": "🟠", "active": true, "recipe": [{ "ingredientId": "ing_quail", "qty": 3 }, { "ingredientId": "ing_skewer", "qty": 1 }] },
+          { "id": "menu_fishball", "name": "Fishball (15pcs)", "category": "Street Food", "price": 20, "icon": "🍡", "active": true, "recipe": [{ "ingredientId": "ing_fishball", "qty": 15 }, { "ingredientId": "ing_skewer", "qty": 1 }] },
+          { "id": "menu_kikiam", "name": "Kikiam (4 pcs)", "category": "Street Food", "price": 10, "icon": "🌭", "active": true, "recipe": [{ "ingredientId": "ing_kikiam", "qty": 4 }, { "ingredientId": "ing_skewer", "qty": 1 }] },
+          { "id": "menu_squidball", "name": "Squid Ball (3pcs)", "category": "Street Food", "price": 10, "icon": "⚪", "active": true, "recipe": [{ "ingredientId": "ing_squidball", "qty": 3 }, { "ingredientId": "ing_skewer", "qty": 1 }] },
+          { "id": "menu_cheeseball", "name": "Chicken Ball (3 pcs)", "category": "Street Food", "price": 10, "icon": "🟡", "active": true, "recipe": [{ "ingredientId": "ing_cheeseball", "qty": 3 }, { "ingredientId": "ing_skewer", "qty": 1 }] },
+          { "id": "menu_burger", "name": "Classic Street Burger BUY 1 TAKE 1", "category": "Burgers", "price": 50, "icon": "🍔", "active": true, "recipe": [{ "ingredientId": "ing_patty", "qty": 2 }, { "ingredientId": "ing_bun", "qty": 2 }] },
+          { "id": "menu_cheeseburger", "name": "Cheesy Street Burger BUY 1 TAKE 1", "category": "Burgers", "price": 60, "icon": "🧀", "active": true, "recipe": [{ "ingredientId": "ing_patty", "qty": 2 }, { "ingredientId": "ing_bun", "qty": 2 }] },
+          { "id": "menu_gulaman", "name": "Ice Cold Gulaman", "category": "Drinks & Add-ons", "price": 20, "icon": "🥤", "active": true, "recipe": [{ "ingredientId": "ing_gulaman", "qty": 1 }] },
+          { "id": "menu_extrasauce", "name": "Extra cheese", "category": "Drinks & Add-ons", "price": 10, "icon": "🌶️", "active": true, "recipe": [] },
+          { "id": "menu_1796698954086", "icon": "🍢", "name": "Quarter Pounder", "category": "Burgers", "price": 60, "active": true, "recipe": [{ "ingredientId": "ing_bun", "qty": 1 }, { "ingredientId": "ing_1796691214680", "qty": 1 }] },
+          { "id": "menu_1796699510899", "icon": "🍢", "name": "Burger with Bacon or Egg", "category": "Burgers", "price": 50, "active": true, "recipe": [{ "ingredientId": "ing_patty", "qty": 1 }, { "ingredientId": "ing_bun", "qty": 1 }, { "ingredientId": "ing_1796699617455", "qty": 1 }] },
+          { "id": "menu_1796699577269", "icon": "🍢", "name": "Burger w/ Bacon and Egg", "category": "Street Food", "price": 70, "active": true, "recipe": [{ "ingredientId": "ing_patty", "qty": 1 }, { "ingredientId": "ing_bun", "qty": 1 }, { "ingredientId": "ing_1796699617455", "qty": 1 }] },
+          { "id": "menu_1796699908896", "icon": "🍢", "name": "Extra bacon", "category": "Burgers", "price": 20, "active": true, "recipe": [] },
+          { "id": "menu_1796699926020", "icon": "🍢", "name": "Extra Egg", "category": "Burgers", "price": 20, "active": true, "recipe": [] },
+          { "id": "menu_1796699994256", "icon": "🍢", "name": "Extra Veggies", "category": "Burgers", "price": 10, "active": true, "recipe": [] },
+          { "id": "menu_1796701244253", "icon": "🍢", "name": "Quarter w/ bacon/egg", "category": "Burgers", "price": 80, "active": true, "recipe": [{ "ingredientId": "ing_1796691214680", "qty": 1 }, { "ingredientId": "ing_1796699617455", "qty": 1 }, { "ingredientId": "ing_bun", "qty": 1 }] },
+          { "id": "menu_1796701466300", "icon": "🍢", "name": "Quarter Pounder with egg and bacon", "category": "Street Food", "price": 100, "active": true, "recipe": [{ "ingredientId": "ing_1796699617455", "qty": 1 }, { "ingredientId": "ing_1796691214680", "qty": 1 }, { "ingredientId": "ing_bun", "qty": 1 }] },
+          { "id": "menu_1796701731233", "icon": "🍢", "name": "Regular burger w/ Bacon/Egg", "category": "Street Food", "price": 50, "active": true, "recipe": [{ "ingredientId": "ing_patty", "qty": 1 }, { "ingredientId": "ing_bun", "qty": 1 }, { "ingredientId": "ing_1796699617455", "qty": 1 }] },
+          { "id": "menu_1796701966153", "icon": "🍢", "name": "Double Patty", "category": "Street Food", "price": 60, "active": true, "recipe": [{ "ingredientId": "ing_bun", "qty": 1 }, { "ingredientId": "ing_patty", "qty": 2 }] }
         ],
-        orders: [],
-        expenses: [
-          {
-            id: 'exp_starter_1',
-            description: '2 bags tube ice for cooler',
-            category: 'Other',
-            amount: 40.00,
-            notes: 'Morning stall prep',
-            date: new Date().toISOString(),
-            loggedBy: 'Cashier 1'
-          }
+        "orders": [
+          { "id": "ORD-276722", "date": "2026-12-08T12:51:16.722Z", "cashierRole": "Owner / Admin (Admin)", "items": [{ "menuId": "menu_kwekkwek", "name": "Kwek-Kwek (3 pcs)", "qty": 1, "price": 20, "subtotal": 20 }], "total": 20, "cogs": 8.5, "paymentMethod": "Cash", "tendered": 20, "change": 0, "status": "voided" },
+          { "id": "ORD-283735", "date": "2026-12-08T03:58:03.735Z", "cashierRole": "Owner / Admin (Admin)", "items": [{ "menuId": "menu_1796701244253", "name": "Quarter w/ bacon/egg", "qty": 2, "price": 80, "subtotal": 160 }], "total": 160, "cogs": 61.14, "paymentMethod": "Cash", "tendered": 160, "change": 0, "status": "completed" },
+          { "id": "ORD-040383", "date": "2026-12-08T03:54:00.383Z", "cashierRole": "Owner / Admin (Admin)", "items": [{ "menuId": "menu_1796701731233", "name": "Regular burger w/ Bacon/Egg", "qty": 6, "price": 50, "subtotal": 300 }], "total": 300, "cogs": 123.42, "paymentMethod": "Cash", "tendered": 300, "change": 0, "status": "completed" },
+          { "id": "ORD-985672", "date": "2026-12-08T03:53:05.672Z", "cashierRole": "Owner / Admin (Admin)", "items": [{ "menuId": "menu_1796701966153", "name": "Double Patty", "qty": 5, "price": 60, "subtotal": 300 }], "total": 300, "cogs": 112.85, "paymentMethod": "Cash", "tendered": 300, "change": 0, "status": "completed" },
+          { "id": "ORD-594950", "date": "2026-12-08T03:46:34.950Z", "cashierRole": "Owner / Admin (Admin)", "items": [{ "menuId": "menu_burger", "name": "Classic Street Burger b1t1", "qty": 10, "price": 50, "subtotal": 500 }], "total": 500, "cogs": 126.96, "paymentMethod": "Cash", "tendered": 500, "change": 0, "status": "completed" },
+          { "id": "ORD-548623", "date": "2026-12-08T03:45:48.623Z", "cashierRole": "Owner / Admin (Admin)", "items": [{ "menuId": "menu_1796701244253", "name": "Quarter w/ bacon/egg", "qty": 2, "price": 80, "subtotal": 160 }], "total": 160, "cogs": 61.14, "paymentMethod": "Cash", "tendered": 160, "change": 0, "status": "completed" },
+          { "id": "ORD-517827", "date": "2026-12-08T03:45:17.827Z", "cashierRole": "Owner / Admin (Admin)", "items": [{ "menuId": "menu_1796701466300", "name": "Quarter Pounder with egg and bacon", "qty": 2, "price": 100, "subtotal": 200 }], "total": 200, "cogs": 61.14, "paymentMethod": "Cash", "tendered": 200, "change": 0, "status": "completed" },
+          { "id": "ORD-390396", "date": "2026-12-08T03:43:10.396Z", "cashierRole": "Owner / Admin (Admin)", "items": [{ "menuId": "menu_1796698954086", "name": "Quarter Pounder", "qty": 13, "price": 60, "subtotal": 780 }], "total": 780, "cogs": 293.41, "paymentMethod": "Cash", "tendered": 780, "change": 0, "status": "completed" },
+          { "id": "ORD-965200", "date": "2026-12-08T03:36:05.200Z", "cashierRole": "Owner / Admin (Admin)", "items": [{ "menuId": "menu_kwekkwek", "name": "Kwek-Kwek (3 pcs)", "qty": 94, "price": 20, "subtotal": 1880 }], "total": 1880, "cogs": 799, "paymentMethod": "Cash", "tendered": 1880, "change": 0, "status": "completed" },
+          { "id": "ORD-671078", "date": "2026-12-08T03:31:11.078Z", "cashierRole": "Owner / Admin (Admin)", "items": [{ "menuId": "menu_fishball", "name": "Fishball (15pcs)", "qty": 23, "price": 20, "subtotal": 460 }], "total": 460, "cogs": 161, "paymentMethod": "Cash", "tendered": 460, "change": 0, "status": "completed" },
+          { "id": "ORD-561648", "date": "2026-12-08T03:29:21.648Z", "cashierRole": "Owner / Admin (Admin)", "items": [{ "menuId": "menu_cheeseball", "name": "Chicken Ball (3 pcs)", "qty": 26, "price": 10, "subtotal": 260 }], "total": 260, "cogs": 124.28, "paymentMethod": "Cash", "tendered": 260, "change": 0, "status": "completed" },
+          { "id": "ORD-444863", "date": "2026-12-08T03:27:24.863Z", "cashierRole": "Owner / Admin (Admin)", "items": [{ "menuId": "menu_squidball", "name": "Squid Ball (3pcs)", "qty": 30, "price": 10, "subtotal": 300 }], "total": 300, "cogs": 143.4, "paymentMethod": "Cash", "tendered": 300, "change": 0, "status": "completed" },
+          { "id": "ORD-206203", "date": "2026-12-08T03:23:26.203Z", "cashierRole": "Cashier 1 (Cashier)", "items": [{ "menuId": "menu_kikiam", "name": "Kikiam (4 pcs)", "qty": 36, "price": 10, "subtotal": 360 }], "total": 360, "cogs": 177.12, "paymentMethod": "Cash", "tendered": 360, "change": 0, "status": "completed" },
+          { "id": "ORD-157214", "date": "2026-12-08T03:22:37.214Z", "cashierRole": "Cashier 1 (Cashier)", "items": [{ "menuId": "menu_kikiam", "name": "Kikiam (4 pcs)", "qty": 2, "price": 10, "subtotal": 20 }], "total": 20, "cogs": 9.84, "paymentMethod": "Cash", "tendered": 20, "change": 0, "status": "completed" }
+        ],
+        "expenses": [
+          { "id": "exp_1796702109529", "description": "SALARY", "category": "Other", "amount": 1000, "notes": "", "date": "2026-12-08T03:55:09.529Z", "loggedBy": "Owner / Admin" },
+          { "id": "exp_1796701887840", "description": "Maintenance", "category": "Other", "amount": 50, "notes": "", "date": "2026-12-08T03:51:27.840Z", "loggedBy": "Owner / Admin" },
+          { "id": "exp_1796701861784", "description": "ALEX POUNDER", "category": "Other", "amount": 60, "notes": "", "date": "2026-12-08T03:51:01.784Z", "loggedBy": "Owner / Admin" },
+          { "id": "exp_1796701847183", "description": "C/O MABALOT", "category": "Other", "amount": 120, "notes": "", "date": "2026-12-08T03:50:47.183Z", "loggedBy": "Owner / Admin" },
+          { "id": "exp_1796701781869", "description": "EGG", "category": "Other", "amount": 240, "notes": "", "date": "2026-12-08T03:49:41.869Z", "loggedBy": "Owner / Admin" },
+          { "id": "exp_1796701771192", "description": "LALAMOVE", "category": "Other", "amount": 271, "notes": "", "date": "2026-12-08T03:49:31.192Z", "loggedBy": "Owner / Admin" },
+          { "id": "exp_1796701095346", "description": "Toti", "category": "Other", "amount": 20, "notes": "", "date": "2026-12-08T03:38:15.346Z", "loggedBy": "Owner / Admin" },
+          { "id": "exp_1796701082167", "description": "Donna", "category": "Other", "amount": 2353, "notes": "", "date": "2026-12-08T03:38:02.167Z", "loggedBy": "Owner / Admin" },
+          { "id": "exp_1796701060768", "description": "Imelda", "category": "Other", "amount": 500, "notes": "", "date": "2026-12-08T03:37:40.768Z", "loggedBy": "Owner / Admin" },
+          { "id": "exp_1796701048010", "description": "mabalot", "category": "Other", "amount": 20, "notes": "", "date": "2026-12-08T03:37:28.010Z", "loggedBy": "Owner / Admin" },
+          { "id": "exp_1796701033604", "description": "Water", "category": "Other", "amount": 100, "notes": "", "date": "2026-12-08T03:37:13.604Z", "loggedBy": "Owner / Admin" },
+          { "id": "exp_1796701019911", "description": "Ice", "category": "Other", "amount": 100, "notes": "", "date": "2026-12-08T03:36:59.911Z", "loggedBy": "Owner / Admin" }
         ]
       };
     }
 
     let db = loadDatabase();
+    let firebaseBaseUrl = localStorage.getItem(CLOUD_URL_KEY) || '';
+    let isSyncingNow = false;
 
     function loadDatabase() {
       try {
@@ -2240,18 +1164,134 @@
       }
     }
 
-    function saveDatabase() {
+    function saveDatabase(skipCloudPush = false) {
       try {
+        db._lastUpdated = new Date().toISOString();
         localStorage.setItem(DB_KEY, JSON.stringify(db));
         updateTopStatusBar();
+        if (!skipCloudPush && firebaseBaseUrl) {
+          pushToFirebase();
+        }
       } catch (err) {
         showToast('Storage error: unable to save to device.', 'error');
       }
     }
 
+    // =========================================================================
+    // FIREBASE REALTIME DATABASE AUTO-SYNC ENGINE
+    // =========================================================================
+    function getFirebaseEndpoint() {
+      if (!firebaseBaseUrl) return '';
+      const clean = firebaseBaseUrl.trim().replace(/\/+$/, '');
+      return clean.endsWith('.json') ? clean : `${clean}/pos_data.json`;
+    }
+
+    function setCloudBadgeState(state, label) {
+      const badge = document.getElementById('cloud-sync-badge');
+      const syncBtn = document.getElementById('manual-sync-btn');
+      const settingsStatus = document.getElementById('settings-sync-status');
+
+      if (badge) {
+        badge.className = `sync-pill ${state}`;
+        badge.textContent = label;
+      }
+      if (syncBtn) {
+        syncBtn.classList.toggle('hidden', !firebaseBaseUrl);
+      }
+      if (settingsStatus) {
+        settingsStatus.className = `sync-pill ${state}`;
+        settingsStatus.textContent = label;
+      }
+    }
+
+    async function pushToFirebase(showSuccessToast = false) {
+      const endpoint = getFirebaseEndpoint();
+      if (!endpoint) return;
+      isSyncingNow = true;
+      setCloudBadgeState('syncing', '☁️ Syncing...');
+      try {
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(db)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setCloudBadgeState('online', '☁️ Cloud Synced');
+        if (showSuccessToast) showToast('Uploaded local data to Firebase Cloud!', 'success');
+      } catch (err) {
+        setCloudBadgeState('error', '⚠️ Offline / Retry');
+        if (showSuccessToast) showToast('Cloud upload failed. Check URL or internet.', 'error');
+      } finally {
+        isSyncingNow = false;
+      }
+    }
+
+    async function pullFromFirebase(showNotifications = false) {
+      const endpoint = getFirebaseEndpoint();
+      if (!endpoint || isSyncingNow) return;
+      try {
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const cloudData = await res.json();
+        if (cloudData && cloudData.ingredients && cloudData.menu) {
+          const cloudTime = cloudData._lastUpdated || '';
+          const localTime = db._lastUpdated || '';
+          if (showNotifications || (cloudTime && cloudTime !== localTime)) {
+            if (!cloudData.users || cloudData.users.length === 0) {
+              cloudData.users = getDefaultDatabase().users;
+            }
+            db = cloudData;
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            updateTopStatusBar();
+            if (currentUser) {
+              refreshActiveView();
+            }
+            if (showNotifications) showToast('Latest data pulled from Firebase Cloud!', 'success');
+          }
+          setCloudBadgeState('online', '☁️ Cloud Synced');
+        } else if (showNotifications) {
+          showToast('Cloud database is empty. Click "Save URL & Upload" first.', 'warning');
+        }
+      } catch (err) {
+        setCloudBadgeState('error', '⚠️ Offline / Retry');
+        if (showNotifications) showToast('Could not reach Firebase Cloud.', 'error');
+      }
+    }
+
+    function connectAndPushFirebase() {
+      const urlInput = document.getElementById('set-firebase-url').value.trim();
+      if (!urlInput || !urlInput.startsWith('https://')) {
+        showToast('Enter a valid https:// Firebase Realtime Database URL.', 'error');
+        return;
+      }
+      firebaseBaseUrl = urlInput.replace(/\/+$/, '');
+      localStorage.setItem(CLOUD_URL_KEY, firebaseBaseUrl);
+      pushToFirebase(true);
+    }
+
+    function disconnectFirebase() {
+      firebaseBaseUrl = '';
+      localStorage.removeItem(CLOUD_URL_KEY);
+      document.getElementById('set-firebase-url').value = '';
+      setCloudBadgeState('offline', '💾 Local Only');
+      showToast('Disconnected from Firebase Cloud.', 'warning');
+    }
+
+    function manualCloudSyncNow() {
+      if (!firebaseBaseUrl) return;
+      pullFromFirebase(true);
+    }
+
+    // Background polling every 8 seconds when Firebase is configured
+    setInterval(() => {
+      if (firebaseBaseUrl && navigator.onLine) {
+        pullFromFirebase(false);
+      }
+    }, 8000);
+
     // Session State
-    let currentUser = null; // { id, name, role, pin }
-    let currentRole = null; // 'cashier' | 'admin'
+    let currentUser = null;
+    let currentRole = null;
     let loginRoleTarget = 'cashier';
     let pinBuffer = '';
     let activeView = 'pos';
@@ -2262,20 +1302,14 @@
     let showUserPinsInTable = false;
     let lastReceiptText = '';
 
-    // Helpers
     function formatPeso(val) {
-      return '₱' + Number(val || 0).toLocaleString('en-PH', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
+      return '₱' + Number(val || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function isToday(isoStr) {
       const d = new Date(isoStr);
       const now = new Date();
-      return d.getFullYear() === now.getFullYear() &&
-             d.getMonth() === now.getMonth() &&
-             d.getDate() === now.getDate();
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
     }
 
     function showToast(msg, type = 'success') {
@@ -2292,19 +1326,16 @@
     }
 
     // =========================================================================
-    // 1. PIN AUTHENTICATION (NO DEFAULT PASSWORDS SHOWN)
+    // 1. PIN AUTHENTICATION
     // =========================================================================
     function selectLoginRole(role) {
       loginRoleTarget = role;
       pinBuffer = '';
       updatePinDots();
       document.getElementById('pin-error-msg').textContent = '';
-
       document.getElementById('role-tab-cashier').classList.toggle('active', role === 'cashier');
       document.getElementById('role-tab-admin').classList.toggle('active', role === 'admin');
-
-      const hint = document.getElementById('role-hint-text');
-      hint.textContent = role === 'admin'
+      document.getElementById('role-hint-text').textContent = role === 'admin'
         ? 'Enter Admin PIN (4-6 digits)'
         : 'Enter Cashier PIN (4-6 digits)';
     }
@@ -2314,26 +1345,14 @@
       pinBuffer += digit;
       updatePinDots();
       document.getElementById('pin-error-msg').textContent = '';
-
-      // Auto-unlock immediately when a valid user PIN matches for the selected role
       if (pinBuffer.length >= 4) {
         const matchedUser = db.users.find(u => u.role === loginRoleTarget && u.pin === pinBuffer);
-        if (matchedUser) {
-          setTimeout(() => completeUserLogin(matchedUser), 90);
-        }
+        if (matchedUser) setTimeout(() => completeUserLogin(matchedUser), 90);
       }
     }
 
-    function backspacePin() {
-      pinBuffer = pinBuffer.slice(0, -1);
-      updatePinDots();
-    }
-
-    function clearPin() {
-      pinBuffer = '';
-      updatePinDots();
-      document.getElementById('pin-error-msg').textContent = '';
-    }
+    function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
+    function clearPin() { pinBuffer = ''; updatePinDots(); document.getElementById('pin-error-msg').textContent = ''; }
 
     function updatePinDots() {
       const dots = document.getElementById('pin-dots').children;
@@ -2378,11 +1397,11 @@
     }
 
     // =========================================================================
-    // 2. NAVIGATION & EXPLICIT VIEW SWITCHING
+    // 2. NAVIGATION & VIEW SWITCHING
     // =========================================================================
     function initRoleInterface() {
       const storeName = db.settings.storeName || 'DonsQuickKwek';
-      document.title = `${storeName} | Offline Mobile & Tablet POS`;
+      document.title = `${storeName} | Cloud-Synced Mobile & Tablet POS`;
       document.getElementById('header-store-name').textContent = storeName;
       document.getElementById('header-user-name').textContent = currentUser ? `• ${currentUser.name}` : '';
 
@@ -2390,16 +1409,14 @@
       badge.textContent = currentRole.toUpperCase();
       badge.className = `role-badge ${currentRole}`;
 
-      // Show Settings shortcut in header for Admin only
-      const headerSettingsBtn = document.getElementById('header-settings-btn');
-      headerSettingsBtn.classList.toggle('hidden', currentRole !== 'admin');
+      document.getElementById('header-settings-btn').classList.toggle('hidden', currentRole !== 'admin');
+      setCloudBadgeState(firebaseBaseUrl ? 'online' : 'offline', firebaseBaseUrl ? '☁️ Cloud Synced' : '💾 Local Only');
 
       const navItems = [
         { id: 'pos', label: '🧾 POS' },
         { id: 'orders', label: '📋 Orders' },
         { id: 'expenses', label: '💸 Expenses' }
       ];
-
       if (currentRole === 'admin') {
         navItems.push(
           { id: 'stocks', label: '📦 Stocks' },
@@ -2409,68 +1426,38 @@
         );
       }
 
-      const navContainer = document.getElementById('main-nav');
-      navContainer.innerHTML = navItems.map(item => `
-        <button type="button" class="nav-tab-btn" data-nav="${item.id}" onclick="switchView('${item.id}')">
-          ${item.label}
-        </button>
+      document.getElementById('main-nav').innerHTML = navItems.map(item => `
+        <button type="button" class="nav-tab-btn" data-nav="${item.id}" onclick="switchView('${item.id}')">${item.label}</button>
       `).join('');
 
       if (currentRole !== 'admin' && ['stocks', 'menu', 'reports', 'settings'].includes(activeView)) {
         activeView = 'pos';
       }
-
       updateTopStatusBar();
       switchView(activeView);
     }
 
-    /**
-     * Explicit style.display controller so grid/flex layouts never get stuck visible
-     */
+    function refreshActiveView() {
+      switch (activeView) {
+        case 'pos': renderPosMenu(); renderCart(); break;
+        case 'orders': renderOrdersView(); break;
+        case 'expenses': renderExpensesView(); break;
+        case 'stocks': renderStocksView(); break;
+        case 'menu': renderAdminMenuView(); break;
+        case 'reports': renderReportsView(); break;
+        case 'settings': renderSettingsView(); break;
+      }
+    }
+
     function switchView(viewId) {
       activeView = viewId;
-
-      // Hide every view explicitly via inline style
-      document.querySelectorAll('.view-section').forEach(section => {
-        section.style.display = 'none';
-      });
-
-      // Show target view explicitly ('grid' for POS, 'block' for all others)
+      document.querySelectorAll('.view-section').forEach(section => { section.style.display = 'none'; });
       const targetEl = document.getElementById(`view-${viewId}`);
-      if (targetEl) {
-        targetEl.style.display = (viewId === 'pos') ? 'grid' : 'block';
-      }
-
-      // Highlight active navigation button
+      if (targetEl) targetEl.style.display = (viewId === 'pos') ? 'grid' : 'block';
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-nav') === viewId);
       });
-
-      // Render data for the selected view
-      switch (viewId) {
-        case 'pos':
-          renderPosMenu();
-          renderCart();
-          break;
-        case 'orders':
-          renderOrdersView();
-          break;
-        case 'expenses':
-          renderExpensesView();
-          break;
-        case 'stocks':
-          renderStocksView();
-          break;
-        case 'menu':
-          renderAdminMenuView();
-          break;
-        case 'reports':
-          renderReportsView();
-          break;
-        case 'settings':
-          renderSettingsView();
-          break;
-      }
+      refreshActiveView();
     }
 
     function updateTopStatusBar() {
@@ -2494,32 +1481,25 @@
         showOnlyLowStock = true;
         switchView('stocks');
       } else {
-        const names = db.ingredients
-          .filter(i => i.stock <= i.minStock)
-          .map(i => `${i.name} (${i.stock} ${i.unit})`)
-          .join(', ');
+        const names = db.ingredients.filter(i => i.stock <= i.minStock).map(i => `${i.name} (${i.stock} ${i.unit})`).join(', ');
         showToast(`Low Stock: ${names}`, 'warning');
       }
     }
 
     // =========================================================================
-    // 3. RECIPE AVAILABILITY & FOOD COST ENGINE
+    // 3. RECIPE AVAILABILITY & FOOD COST
     // =========================================================================
     function getAvailableServings(menuItem, deductCurrentCart = true) {
       if (!menuItem.recipe || menuItem.recipe.length === 0) return 999;
-
       const reserved = {};
       if (deductCurrentCart) {
         cart.forEach(c => {
           const m = db.menu.find(x => x.id === c.menuId);
           if (m && m.recipe) {
-            m.recipe.forEach(r => {
-              reserved[r.ingredientId] = (reserved[r.ingredientId] || 0) + (r.qty * c.qty);
-            });
+            m.recipe.forEach(r => { reserved[r.ingredientId] = (reserved[r.ingredientId] || 0) + (r.qty * c.qty); });
           }
         });
       }
-
       let minServings = Infinity;
       for (const req of menuItem.recipe) {
         const ing = db.ingredients.find(i => i.id === req.ingredientId);
@@ -2552,7 +1532,6 @@
     function renderPosMenu() {
       const grid = document.getElementById('pos-menu-grid');
       const search = (document.getElementById('pos-search').value || '').toLowerCase().trim();
-
       const items = db.menu.filter(m => {
         if (!m.active) return false;
         const matchCat = selectedPosCategory === 'All' || m.category === selectedPosCategory;
@@ -2573,13 +1552,8 @@
 
         let pillClass = 'ok';
         let pillLabel = left > 200 ? 'In Stock' : `${left} left`;
-        if (soldOut) {
-          pillClass = 'out';
-          pillLabel = 'Sold Out';
-        } else if (left <= 5) {
-          pillClass = 'low';
-          pillLabel = `${left} left`;
-        }
+        if (soldOut) { pillClass = 'out'; pillLabel = 'Sold Out'; }
+        else if (left <= 5) { pillClass = 'low'; pillLabel = `${left} left`; }
 
         return `
           <button type="button" class="product-card ${qtyInCart > 0 ? 'in-cart' : ''} ${soldOut ? 'sold-out' : ''}"
@@ -2605,13 +1579,9 @@
         showToast(`Not enough raw ingredients for ${item.name}!`, 'error');
         return;
       }
-
       const existing = cart.find(c => c.menuId === menuId);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({ menuId, qty: 1 });
-      }
+      if (existing) existing.qty += 1;
+      else cart.push({ menuId, qty: 1 });
       renderPosMenu();
       renderCart();
     }
@@ -2619,7 +1589,6 @@
     function updateCartQty(menuId, delta) {
       const idx = cart.findIndex(c => c.menuId === menuId);
       if (idx === -1) return;
-
       if (delta > 0) {
         const item = db.menu.find(m => m.id === menuId);
         if (getAvailableServings(item, true) <= 0) {
@@ -2635,21 +1604,13 @@
       renderCart();
     }
 
-    function clearCart() {
-      cart = [];
-      renderPosMenu();
-      renderCart();
-    }
+    function clearCart() { cart = []; renderPosMenu(); renderCart(); }
 
     function getCartTotals() {
-      let qty = 0;
-      let amount = 0;
+      let qty = 0, amount = 0;
       cart.forEach(c => {
         const m = db.menu.find(x => x.id === c.menuId);
-        if (m) {
-          qty += c.qty;
-          amount += m.price * c.qty;
-        }
+        if (m) { qty += c.qty; amount += m.price * c.qty; }
       });
       return { qty, amount };
     }
@@ -2657,7 +1618,6 @@
     function renderCart() {
       const { qty, amount } = getCartTotals();
       const listEl = document.getElementById('cart-items-list');
-
       if (cart.length === 0) {
         listEl.innerHTML = `
           <div class="cart-empty">
@@ -2688,10 +1648,8 @@
           `;
         }).join('');
       }
-
       document.getElementById('cart-total-display').textContent = formatPeso(amount);
       document.getElementById('checkout-btn').disabled = cart.length === 0;
-
       const floatBar = document.getElementById('mobile-floating-bar');
       if (cart.length > 0) {
         floatBar.classList.remove('hidden');
@@ -2702,12 +1660,10 @@
       }
     }
 
-    function scrollToBasket() {
-      document.getElementById('cart-panel-anchor').scrollIntoView({ behavior: 'smooth' });
-    }
+    function scrollToBasket() { document.getElementById('cart-panel-anchor').scrollIntoView({ behavior: 'smooth' }); }
 
     // =========================================================================
-    // 5. CHECKOUT, STOCK DEDUCTION & DIGITAL RECEIPT
+    // 5. CHECKOUT & DIGITAL RECEIPT
     // =========================================================================
     function openCheckoutModal() {
       if (cart.length === 0) return;
@@ -2718,10 +1674,7 @@
       calculateChange();
       document.getElementById('checkout-modal').classList.remove('hidden');
     }
-
-    function closeCheckoutModal() {
-      document.getElementById('checkout-modal').classList.add('hidden');
-    }
+    function closeCheckoutModal() { document.getElementById('checkout-modal').classList.add('hidden'); }
 
     function setPaymentMethod(method) {
       currentPaymentMethod = method;
@@ -2729,23 +1682,12 @@
       document.getElementById('pay-method-gcash').classList.toggle('active', method === 'GCash');
       document.getElementById('cash-tender-section').classList.toggle('hidden', method !== 'Cash');
       document.getElementById('gcash-info-section').classList.toggle('hidden', method !== 'GCash');
-      if (method === 'GCash') {
-        document.getElementById('confirm-payment-btn').disabled = false;
-      } else {
-        calculateChange();
-      }
+      if (method === 'GCash') document.getElementById('confirm-payment-btn').disabled = false;
+      else calculateChange();
     }
 
-    function setExactTender() {
-      const { amount } = getCartTotals();
-      document.getElementById('cash-tendered-input').value = amount;
-      calculateChange();
-    }
-
-    function setTenderAmount(val) {
-      document.getElementById('cash-tendered-input').value = val;
-      calculateChange();
-    }
+    function setExactTender() { document.getElementById('cash-tendered-input').value = getCartTotals().amount; calculateChange(); }
+    function setTenderAmount(val) { document.getElementById('cash-tendered-input').value = val; calculateChange(); }
 
     function calculateChange() {
       const { amount } = getCartTotals();
@@ -2753,7 +1695,6 @@
       const diff = tendered - amount;
       const changeEl = document.getElementById('checkout-change-due');
       const btn = document.getElementById('confirm-payment-btn');
-
       if (diff < 0) {
         changeEl.textContent = `Short ${formatPeso(Math.abs(diff))}`;
         changeEl.style.color = 'var(--red)';
@@ -2768,11 +1709,8 @@
     function finalizeCheckout() {
       const { amount } = getCartTotals();
       if (cart.length === 0) return;
-
       const tendered = currentPaymentMethod === 'Cash'
-        ? (parseFloat(document.getElementById('cash-tendered-input').value) || amount)
-        : amount;
-
+        ? (parseFloat(document.getElementById('cash-tendered-input').value) || amount) : amount;
       if (currentPaymentMethod === 'Cash' && tendered < amount) {
         showToast('Insufficient cash amount!', 'error');
         return;
@@ -2783,24 +1721,13 @@
         const m = db.menu.find(x => x.id === c.menuId);
         const unitCost = calculateRecipeUnitCost(m.recipe);
         orderCogs += unitCost * c.qty;
-
-        // Deduct raw ingredients from Stocks
         if (m.recipe) {
           m.recipe.forEach(r => {
             const ing = db.ingredients.find(i => i.id === r.ingredientId);
-            if (ing) {
-              ing.stock = Math.max(0, Number((ing.stock - (r.qty * c.qty)).toFixed(4)));
-            }
+            if (ing) ing.stock = Math.max(0, Number((ing.stock - (r.qty * c.qty)).toFixed(4)));
           });
         }
-
-        return {
-          menuId: m.id,
-          name: m.name,
-          qty: c.qty,
-          price: m.price,
-          subtotal: m.price * c.qty
-        };
+        return { menuId: m.id, name: m.name, qty: c.qty, price: m.price, subtotal: m.price * c.qty };
       });
 
       const orderObj = {
@@ -2818,7 +1745,6 @@
 
       db.orders.unshift(orderObj);
       saveDatabase();
-
       cart = [];
       closeCheckoutModal();
       renderPosMenu();
@@ -2831,14 +1757,7 @@
       const dt = new Date(order.date).toLocaleString('en-PH', {
         month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
       });
-
-      const lines = order.items.map(i => `
-        <div class="receipt-line">
-          <span>${i.qty}x ${i.name}</span>
-          <strong>${formatPeso(i.subtotal)}</strong>
-        </div>
-      `).join('');
-
+      const lines = order.items.map(i => `<div class="receipt-line"><span>${i.qty}x ${i.name}</span><strong>${formatPeso(i.subtotal)}</strong></div>`).join('');
       document.getElementById('receipt-content').innerHTML = `
         <div style="text-align:center;">
           <div style="font-weight:900;font-size:15px;">${db.settings.storeName}</div>
@@ -2848,34 +1767,17 @@
         <div class="receipt-divider"></div>
         ${lines}
         <div class="receipt-divider"></div>
-        <div class="receipt-line" style="font-size:15px;font-weight:900;">
-          <span>TOTAL</span>
-          <span>${formatPeso(order.total)}</span>
-        </div>
-        <div class="receipt-line">
-          <span>Paid (${order.paymentMethod})</span>
-          <span>${formatPeso(order.tendered)}</span>
-        </div>
-        <div class="receipt-line" style="font-weight:800;color:var(--green);">
-          <span>Change</span>
-          <span>${formatPeso(order.change)}</span>
-        </div>
-        <div style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:6px;">
-          Salamat! Enjoy your street food!
-        </div>
+        <div class="receipt-line" style="font-size:15px;font-weight:900;"><span>TOTAL</span><span>${formatPeso(order.total)}</span></div>
+        <div class="receipt-line"><span>Paid (${order.paymentMethod})</span><span>${formatPeso(order.tendered)}</span></div>
+        <div class="receipt-line" style="font-weight:800;color:var(--green);"><span>Change</span><span>${formatPeso(order.change)}</span></div>
+        <div style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:6px;">Salamat! Enjoy your street food!</div>
       `;
-
       lastReceiptText = `${db.settings.storeName}\nOrder #${order.id} (${dt})\n` +
         order.items.map(i => `${i.qty}x ${i.name} - ${formatPeso(i.subtotal)}`).join('\n') +
         `\nTOTAL: ${formatPeso(order.total)} (${order.paymentMethod})\nChange: ${formatPeso(order.change)}`;
-
       document.getElementById('receipt-modal').classList.remove('hidden');
     }
-
-    function closeReceiptModal() {
-      document.getElementById('receipt-modal').classList.add('hidden');
-    }
-
+    function closeReceiptModal() { document.getElementById('receipt-modal').classList.add('hidden'); }
     function copyReceiptText() {
       const ta = document.createElement('textarea');
       ta.value = lastReceiptText;
@@ -2887,13 +1789,13 @@
     }
 
     // =========================================================================
-    // 6. ORDERS HISTORY & ADMIN VOID/REFUND
+    // 6. ORDERS HISTORY & ADMIN VOID
     // =========================================================================
     function renderOrdersView() {
       const filter = document.getElementById('orders-date-filter').value;
       const list = db.orders.filter(o => filter === 'all' ? true : isToday(o.date));
-
       const completed = list.filter(o => o.status === 'completed');
+
       document.getElementById('orders-kpi-count').textContent = completed.length;
       document.getElementById('orders-kpi-sales').textContent = formatPeso(completed.reduce((s, o) => s + o.total, 0));
       document.getElementById('orders-kpi-cash').textContent = formatPeso(completed.filter(o => o.paymentMethod === 'Cash').reduce((s, o) => s + o.total, 0));
@@ -2910,7 +1812,6 @@
         const voided = o.status === 'voided';
         const itemsText = o.items.map(i => `${i.qty}x ${i.name}`).join(', ');
         const safeJson = JSON.stringify(o).replace(/'/g, "&#39;");
-
         return `
           <div class="kpi-card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;${voided ? 'border-color:#fca5a5;background:#fef2f2;' : ''}">
             <div>
@@ -2933,33 +1834,27 @@
     }
 
     function confirmVoidOrder(orderId) {
-      openConfirmModal(
-        'Void & Refund Order?',
-        'This cancels the order and restores deducted raw ingredients back to Stocks.',
-        () => {
-          const order = db.orders.find(o => o.id === orderId);
-          if (!order || order.status === 'voided') return;
-          order.status = 'voided';
-
-          order.items.forEach(item => {
-            const m = db.menu.find(x => x.id === item.menuId);
-            if (m && m.recipe) {
-              m.recipe.forEach(r => {
-                const ing = db.ingredients.find(i => i.id === r.ingredientId);
-                if (ing) ing.stock = Number((ing.stock + (r.qty * item.qty)).toFixed(4));
-              });
-            }
-          });
-
-          saveDatabase();
-          renderOrdersView();
-          showToast(`Order #${orderId} voided & stocks restored.`, 'warning');
-        }
-      );
+      openConfirmModal('Void & Refund Order?', 'This cancels the order and restores deducted raw ingredients back to Stocks.', () => {
+        const order = db.orders.find(o => o.id === orderId);
+        if (!order || order.status === 'voided') return;
+        order.status = 'voided';
+        order.items.forEach(item => {
+          const m = db.menu.find(x => x.id === item.menuId);
+          if (m && m.recipe) {
+            m.recipe.forEach(r => {
+              const ing = db.ingredients.find(i => i.id === r.ingredientId);
+              if (ing) ing.stock = Number((ing.stock + (r.qty * item.qty)).toFixed(4));
+            });
+          }
+        });
+        saveDatabase();
+        renderOrdersView();
+        showToast(`Order #${orderId} voided & stocks restored.`, 'warning');
+      });
     }
 
     // =========================================================================
-    // 7. EXPENSES TRACKER (Cashier & Admin)
+    // 7. EXPENSES TRACKER
     // =========================================================================
     function renderExpensesView() {
       const todayTotal = db.expenses.filter(e => isToday(e.date)).reduce((s, e) => s + e.amount, 0);
@@ -2969,7 +1864,6 @@
 
       const search = (document.getElementById('expense-search').value || '').toLowerCase().trim();
       const cat = document.getElementById('expense-cat-filter').value;
-
       const filtered = db.expenses.filter(e => {
         const desc = (e.description || e.notes || '').toLowerCase();
         const matchText = desc.includes(search) || (e.notes || '').toLowerCase().includes(search);
@@ -3010,10 +1904,7 @@
       document.getElementById('exp-notes').value = '';
       document.getElementById('expense-modal').classList.remove('hidden');
     }
-
-    function closeExpenseModal() {
-      document.getElementById('expense-modal').classList.add('hidden');
-    }
+    function closeExpenseModal() { document.getElementById('expense-modal').classList.add('hidden'); }
 
     function saveExpenseForm(e) {
       e.preventDefault();
@@ -3024,15 +1915,10 @@
       if (!description || amount <= 0) return;
 
       db.expenses.unshift({
-        id: 'exp_' + Date.now(),
-        description,
-        category,
-        amount,
-        notes,
+        id: 'exp_' + Date.now(), description, category, amount, notes,
         date: new Date().toISOString(),
-        loggedBy: currentUser ? currentUser.name : (currentRole === 'admin' ? 'Admin' : 'Cashier')
+        loggedBy: currentUser ? currentUser.name : 'Admin'
       });
-
       saveDatabase();
       closeExpenseModal();
       renderExpensesView();
@@ -3049,7 +1935,7 @@
     }
 
     // =========================================================================
-    // 8. STOCKS / RAW INGREDIENTS INVENTORY (Admin Only)
+    // 8. STOCKS / RAW INGREDIENTS INVENTORY
     // =========================================================================
     function toggleLowStockFilter() {
       showOnlyLowStock = !showOnlyLowStock;
@@ -3070,7 +1956,6 @@
 
       const search = (document.getElementById('inv-search').value || '').toLowerCase().trim();
       const catFilter = document.getElementById('inv-cat-filter').value;
-
       const filtered = db.ingredients.filter(ing => {
         const matchSearch = ing.name.toLowerCase().includes(search);
         const matchCat = catFilter === 'All' || (ing.category || 'Street Food') === catFilter;
@@ -3133,10 +2018,7 @@
       }
       document.getElementById('ingredient-modal').classList.remove('hidden');
     }
-
-    function closeIngredientModal() {
-      document.getElementById('ingredient-modal').classList.add('hidden');
-    }
+    function closeIngredientModal() { document.getElementById('ingredient-modal').classList.add('hidden'); }
 
     function saveIngredientForm(e) {
       e.preventDefault();
@@ -3149,7 +2031,6 @@
         minStock: parseFloat(document.getElementById('ing-min').value) || 0,
         costPerUnit: parseFloat(document.getElementById('ing-cost').value) || 0
       };
-
       if (id) {
         const idx = db.ingredients.findIndex(i => i.id === id);
         if (idx !== -1) db.ingredients[idx] = { ...db.ingredients[idx], ...payload };
@@ -3158,7 +2039,6 @@
         db.ingredients.push({ id: 'ing_' + Date.now(), ...payload });
         showToast('New ingredient added!', 'success');
       }
-
       saveDatabase();
       closeIngredientModal();
       renderStocksView();
@@ -3167,9 +2047,7 @@
     function deleteIngredient(id) {
       openConfirmModal('Delete Ingredient?', 'This also removes it from any linked POS recipes.', () => {
         db.ingredients = db.ingredients.filter(i => i.id !== id);
-        db.menu.forEach(m => {
-          if (m.recipe) m.recipe = m.recipe.filter(r => r.ingredientId !== id);
-        });
+        db.menu.forEach(m => { if (m.recipe) m.recipe = m.recipe.filter(r => r.ingredientId !== id); });
         saveDatabase();
         renderStocksView();
         showToast('Ingredient deleted.', 'success');
@@ -3186,18 +2064,13 @@
       document.getElementById('restock-total-cost').value = '';
       document.getElementById('restock-modal').classList.remove('hidden');
     }
-
-    function closeRestockModal() {
-      document.getElementById('restock-modal').classList.add('hidden');
-    }
+    function closeRestockModal() { document.getElementById('restock-modal').classList.add('hidden'); }
 
     function updateRestockCostPreview() {
       const ingId = document.getElementById('restock-ing-id').value;
       const ing = db.ingredients.find(i => i.id === ingId);
       const qty = parseFloat(document.getElementById('restock-qty').value) || 0;
-      if (ing) {
-        document.getElementById('restock-total-cost').value = (qty * ing.costPerUnit).toFixed(2);
-      }
+      if (ing) document.getElementById('restock-total-cost').value = (qty * ing.costPerUnit).toFixed(2);
     }
 
     function submitRestockForm(e) {
@@ -3206,14 +2079,11 @@
       const qty = parseFloat(document.getElementById('restock-qty').value) || 0;
       const cost = parseFloat(document.getElementById('restock-total-cost').value) || 0;
       const logExpense = document.getElementById('restock-log-expense').checked;
-
       const ing = db.ingredients.find(i => i.id === ingId);
       if (!ing || qty <= 0) return;
 
       ing.stock = Number((ing.stock + qty).toFixed(4));
-      if (cost > 0 && qty > 0) {
-        ing.costPerUnit = Number((cost / qty).toFixed(4));
-      }
+      if (cost > 0 && qty > 0) ing.costPerUnit = Number((cost / qty).toFixed(4));
 
       if (logExpense && cost > 0) {
         db.expenses.unshift({
@@ -3226,7 +2096,6 @@
           loggedBy: currentUser ? currentUser.name : 'Admin'
         });
       }
-
       saveDatabase();
       closeRestockModal();
       renderStocksView();
@@ -3234,7 +2103,7 @@
     }
 
     // =========================================================================
-    // 9. MENU & RECIPE BUILDER (Admin Only)
+    // 9. MENU & RECIPE BUILDER
     // =========================================================================
     function renderAdminMenuView() {
       const grid = document.getElementById('admin-menu-grid');
@@ -3243,7 +2112,6 @@
         const profit = item.price - foodCost;
         const marginPct = item.price > 0 ? Math.round((profit / item.price) * 100) : 0;
         const canMake = getAvailableServings(item, false);
-
         const recipeHtml = (item.recipe && item.recipe.length > 0)
           ? item.recipe.map(r => {
               const ing = db.ingredients.find(i => i.id === r.ingredientId);
@@ -3264,7 +2132,6 @@
                 </div>
                 <span class="stock-pill ${item.active ? 'ok' : 'out'}">${item.active ? 'ACTIVE' : 'HIDDEN'}</span>
               </div>
-
               <div class="margin-strip" style="margin:12px 0;">
                 <div>
                   <div style="font-size:10px;font-weight:800;color:var(--text-muted);">SELLING PRICE</div>
@@ -3279,10 +2146,8 @@
                   <div style="font-size:14px;font-weight:800;color:var(--green);">${marginPct}% (${formatPeso(profit)})</div>
                 </div>
               </div>
-
               <div class="recipe-tags">${recipeHtml}</div>
             </div>
-
             <div class="form-row-2" style="border-top:1px solid var(--border-color);padding-top:10px;">
               <button type="button" class="btn-secondary" onclick="openMenuModal('${item.id}')">✏️ Edit & Recipe</button>
               <button type="button" class="btn-danger" onclick="deleteMenuItem('${item.id}')">🗑️ Delete</button>
@@ -3296,7 +2161,6 @@
       document.getElementById('menu-item-id').value = id || '';
       const container = document.getElementById('recipe-rows-container');
       container.innerHTML = '';
-
       if (id) {
         const item = db.menu.find(m => m.id === id);
         document.getElementById('menu-modal-title').textContent = 'Edit Menu Item & Recipe';
@@ -3318,21 +2182,14 @@
       updateRecipeMarginPreview();
       document.getElementById('menu-modal').classList.remove('hidden');
     }
-
-    function closeMenuModal() {
-      document.getElementById('menu-modal').classList.add('hidden');
-    }
+    function closeMenuModal() { document.getElementById('menu-modal').classList.add('hidden'); }
 
     function addRecipeRow(selectedId = '', qty = 1) {
       const container = document.getElementById('recipe-rows-container');
       const row = document.createElement('div');
       row.className = 'recipe-row';
       row.style.cssText = 'display:grid;grid-template-columns:1fr 85px 40px;gap:8px;align-items:center;';
-
-      const opts = db.ingredients.map(i =>
-        `<option value="${i.id}" ${i.id === selectedId ? 'selected' : ''}>${i.name} (${i.unit})</option>`
-      ).join('');
-
+      const opts = db.ingredients.map(i => `<option value="${i.id}" ${i.id === selectedId ? 'selected' : ''}>${i.name} (${i.unit})</option>`).join('');
       row.innerHTML = `
         <select class="form-control recipe-ing-select" style="min-height:40px;font-size:13px;" onchange="updateRecipeMarginPreview()">
           <option value="">-- Select Ingredient --</option>
@@ -3363,7 +2220,6 @@
       const price = parseFloat(document.getElementById('menu-item-price').value) || 0;
       const profit = price - cost;
       const pct = price > 0 ? Math.round((profit / price) * 100) : 0;
-
       document.getElementById('recipe-unit-cost').textContent = formatPeso(cost);
       document.getElementById('recipe-unit-margin').textContent = `${pct}% (${formatPeso(profit)})`;
     }
@@ -3379,7 +2235,6 @@
         active: document.getElementById('menu-item-active').checked,
         recipe: collectRecipeFromModal()
       };
-
       if (id) {
         const idx = db.menu.findIndex(m => m.id === id);
         if (idx !== -1) db.menu[idx] = { ...db.menu[idx], ...payload };
@@ -3388,7 +2243,6 @@
         db.menu.push({ id: 'menu_' + Date.now(), ...payload });
         showToast('New item added to Cashier POS!', 'success');
       }
-
       saveDatabase();
       closeMenuModal();
       renderAdminMenuView();
@@ -3404,7 +2258,7 @@
     }
 
     // =========================================================================
-    // 10. REPORTS & SETTINGS (Admin Only)
+    // 10. REPORTS & SETTINGS
     // =========================================================================
     function renderReportsView() {
       const period = document.getElementById('report-period').value;
@@ -3424,7 +2278,6 @@
       netEl.textContent = formatPeso(net);
       netEl.style.color = net >= 0 ? '#4ade80' : '#f87171';
 
-      // Best Sellers
       const salesMap = {};
       orders.forEach(o => {
         o.items.forEach(i => {
@@ -3454,7 +2307,6 @@
         }).join('');
       }
 
-      // Low Stock Shopping List
       const lowStocks = db.ingredients.filter(i => i.stock <= i.minStock);
       const shopEl = document.getElementById('rep-shopping-list');
       if (lowStocks.length === 0) {
@@ -3472,6 +2324,8 @@
     function renderSettingsView() {
       document.getElementById('set-store-name').value = db.settings.storeName || 'DonsQuickKwek';
       document.getElementById('set-store-subtitle').value = db.settings.storeSubtitle || 'Offline Android Tablet & Mobile POS';
+      document.getElementById('set-firebase-url').value = firebaseBaseUrl || '';
+      setCloudBadgeState(firebaseBaseUrl ? 'online' : 'offline', firebaseBaseUrl ? '☁️ Cloud Synced' : '💾 Local Only');
       renderUsersTable();
     }
 
@@ -3482,24 +2336,14 @@
     }
 
     function renderUsersTable() {
-      const tbody = document.getElementById('users-table-body');
-      tbody.innerHTML = db.users.map(u => {
-        const masked = '•'.repeat(u.pin.length);
-        const pinDisplay = showUserPinsInTable ? u.pin : masked;
+      document.getElementById('users-table-body').innerHTML = db.users.map(u => {
+        const pinDisplay = showUserPinsInTable ? u.pin : '•'.repeat(u.pin.length);
         const isCurrent = currentUser && currentUser.id === u.id;
-
         return `
           <tr>
-            <td>
-              <strong>${u.name}</strong>
-              ${isCurrent ? `<span style="font-size:11px;color:var(--brand);font-weight:800;margin-left:6px;">(You)</span>` : ''}
-            </td>
-            <td>
-              <span class="role-badge ${u.role}">${u.role.toUpperCase()}</span>
-            </td>
-            <td>
-              <code style="font-size:14px;font-weight:800;letter-spacing:2px;background:var(--bg-muted);padding:4px 8px;border-radius:6px;">${pinDisplay}</code>
-            </td>
+            <td><strong>${u.name}</strong>${isCurrent ? `<span style="font-size:11px;color:var(--brand);font-weight:800;margin-left:6px;">(You)</span>` : ''}</td>
+            <td><span class="role-badge ${u.role}">${u.role.toUpperCase()}</span></td>
+            <td><code style="font-size:14px;font-weight:800;letter-spacing:2px;background:var(--bg-muted);padding:4px 8px;border-radius:6px;">${pinDisplay}</code></td>
             <td>
               <div class="action-btn-group">
                 <button type="button" class="btn-sm edit" onclick="openUserModal('${u.id}')">✏️ Edit</button>
@@ -3528,10 +2372,7 @@
       }
       document.getElementById('user-modal').classList.remove('hidden');
     }
-
-    function closeUserModal() {
-      document.getElementById('user-modal').classList.add('hidden');
-    }
+    function closeUserModal() { document.getElementById('user-modal').classList.add('hidden'); }
 
     function saveUserForm(e) {
       e.preventDefault();
@@ -3540,32 +2381,18 @@
       const role = document.getElementById('user-form-role').value;
       const pin = document.getElementById('user-form-pin').value.trim();
 
-      if (!name) {
-        showToast('User name is required.', 'error');
-        return;
-      }
-      if (!/^\d{4,6}$/.test(pin)) {
-        showToast('PIN must be 4 to 6 numeric digits.', 'error');
-        return;
-      }
+      if (!name) { showToast('User name is required.', 'error'); return; }
+      if (!/^\d{4,6}$/.test(pin)) { showToast('PIN must be 4 to 6 numeric digits.', 'error'); return; }
 
-      // Prevent duplicate PINs across users
       const duplicatePin = db.users.find(u => u.pin === pin && u.id !== id);
-      if (duplicatePin) {
-        showToast(`PIN already assigned to ${duplicatePin.name}. Choose a unique PIN.`, 'error');
-        return;
-      }
+      if (duplicatePin) { showToast(`PIN already assigned to ${duplicatePin.name}.`, 'error'); return; }
 
       if (id) {
         const idx = db.users.findIndex(u => u.id === id);
         if (idx !== -1) {
-          // Ensure at least one Admin remains if demoting an Admin to Cashier
-          if (db.users[idx].role === 'admin' && role === 'cashier') {
-            const adminCount = db.users.filter(u => u.role === 'admin').length;
-            if (adminCount <= 1) {
-              showToast('Cannot demote the last remaining Admin account.', 'error');
-              return;
-            }
+          if (db.users[idx].role === 'admin' && role === 'cashier' && db.users.filter(u => u.role === 'admin').length <= 1) {
+            showToast('Cannot demote the last remaining Admin account.', 'error');
+            return;
           }
           db.users[idx] = { ...db.users[idx], name, role, pin };
           if (currentUser && currentUser.id === id) {
@@ -3575,15 +2402,9 @@
         }
         showToast(`Updated user ${name}!`, 'success');
       } else {
-        db.users.push({
-          id: 'usr_' + Date.now(),
-          name,
-          role,
-          pin
-        });
+        db.users.push({ id: 'usr_' + Date.now(), name, role, pin });
         showToast(`Added ${role} user ${name}!`, 'success');
       }
-
       saveDatabase();
       closeUserModal();
       renderUsersTable();
@@ -3592,41 +2413,26 @@
     function deleteUserAccount(userId) {
       const target = db.users.find(u => u.id === userId);
       if (!target) return;
-
-      if (target.role === 'admin') {
-        const adminCount = db.users.filter(u => u.role === 'admin').length;
-        if (adminCount <= 1) {
-          showToast('Cannot delete the last remaining Admin account.', 'error');
-          return;
-        }
+      if (target.role === 'admin' && db.users.filter(u => u.role === 'admin').length <= 1) {
+        showToast('Cannot delete the last remaining Admin account.', 'error');
+        return;
       }
-
-      openConfirmModal(
-        `Delete User "${target.name}"?`,
-        'This user will no longer be able to unlock the POS with their PIN.',
-        () => {
-          db.users = db.users.filter(u => u.id !== userId);
-          saveDatabase();
-          renderUsersTable();
-          showToast(`Deleted user ${target.name}.`, 'success');
-        }
-      );
+      openConfirmModal(`Delete User "${target.name}"?`, 'This user will no longer be able to unlock the POS.', () => {
+        db.users = db.users.filter(u => u.id !== userId);
+        saveDatabase();
+        renderUsersTable();
+        showToast(`Deleted user ${target.name}.`, 'success');
+      });
     }
 
     function saveStoreSettings() {
       const storeName = document.getElementById('set-store-name').value.trim();
       const storeSubtitle = document.getElementById('set-store-subtitle').value.trim();
-
-      if (!storeName) {
-        showToast('Store name is required.', 'error');
-        return;
-      }
-
+      if (!storeName) { showToast('Store name is required.', 'error'); return; }
       db.settings.storeName = storeName;
       db.settings.storeSubtitle = storeSubtitle || 'Offline Android Tablet & Mobile POS';
       saveDatabase();
-
-      document.title = `${storeName} | Offline Mobile & Tablet POS`;
+      document.title = `${storeName} | Cloud-Synced Mobile & Tablet POS`;
       document.getElementById('header-store-name').textContent = storeName;
       document.getElementById('login-store-title').textContent = storeName;
       document.getElementById('login-store-subtitle').textContent = db.settings.storeSubtitle;
@@ -3658,7 +2464,7 @@
             db = parsed;
             saveDatabase();
             renderSettingsView();
-            showToast('Database backup restored!', 'success');
+            showToast('Database backup restored & synced!', 'success');
           } else {
             showToast('Invalid JSON backup file.', 'error');
           }
@@ -3670,40 +2476,30 @@
     }
 
     function openResetConfirmModal() {
-      openConfirmModal(
-        'Reset to Default Starter Data?',
-        'This restores DonsQuickKwek starter stocks, users, and clears order history.',
-        () => {
-          db = getDefaultDatabase();
-          cart = [];
-          saveDatabase();
-          switchView('pos');
-          showToast('Reset to starter data!', 'success');
-        }
-      );
+      openConfirmModal('Reset to Dec 8 Backup Baseline?', 'This restores your Dec 8 DonsQuickKwek data.', () => {
+        db = getDefaultDatabase();
+        cart = [];
+        saveDatabase();
+        switchView('pos');
+        showToast('Restored Dec 8 backup baseline!', 'success');
+      });
     }
 
     function openConfirmModal(title, desc, onConfirm) {
       document.getElementById('confirm-modal-title').textContent = title;
       document.getElementById('confirm-modal-desc').textContent = desc;
-      document.getElementById('confirm-modal-action-btn').onclick = () => {
-        closeConfirmModal();
-        onConfirm();
-      };
+      document.getElementById('confirm-modal-action-btn').onclick = () => { closeConfirmModal(); onConfirm(); };
       document.getElementById('confirm-modal').classList.remove('hidden');
     }
+    function closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); }
 
-    function closeConfirmModal() {
-      document.getElementById('confirm-modal').classList.add('hidden');
-    }
-
-    // Boot Application
     window.addEventListener('DOMContentLoaded', () => {
       const storeName = db.settings.storeName || 'DonsQuickKwek';
-      document.title = `${storeName} | Offline Mobile & Tablet POS`;
+      document.title = `${storeName} | Cloud-Synced Mobile & Tablet POS`;
       document.getElementById('login-store-title').textContent = storeName;
       document.getElementById('login-store-subtitle').textContent = db.settings.storeSubtitle || 'Offline Android Tablet & Mobile POS';
       selectLoginRole('cashier');
+      if (firebaseBaseUrl) pullFromFirebase(false);
     });
   </script>
 </body>
