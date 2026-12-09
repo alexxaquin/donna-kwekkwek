@@ -1,0 +1,19 @@
+{
+  "name": "DonsQuickKwek POS",
+  "short_name": "DonsQuickKwek",
+  "description": "Street Food POS & Inventory Management System",
+  "start_url": "/donna-kwekkwek/",
+  "scope": "/donna-kwekkwek/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#ffffff",
+  "theme_color": "#ea580c",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3075/3075977.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
