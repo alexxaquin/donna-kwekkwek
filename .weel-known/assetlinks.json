@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.alexxaquin.twa",
+        "sha256_cert_fingerprints": ["26:CF:22:29:AF:9E:7F:42:D0:11:39:E5:81:D7:B3:C3:58:D0:BD:54:AD:DD:99:C4:54:C2:78:FF:1E:31:EE:60"]
+      }
+    }]
